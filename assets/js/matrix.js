@@ -421,10 +421,10 @@
     // §170-A — DO_NOT_REVERT: 'lvz-r6-fuselage' 영구 제거 (Levitaz lineup 에 fuselage 없음, mast 통합 구조).
     // Levitaz Free Series Sets (foil-set type, FOIL_SET ship 500K baked) — §171 v10 (Danny 2026-05-15).
     // RETAIL EUR = xlsx Free Series_Set Info col M (brand-price-table v5.3). 산식: (€ × 1800 + 500K) × 1.188.
-    'lvz-fs-set-540': 4930000,                         // FS Set FW540+Mast84+Stab180 (€2564.17×1800 + 500K)×1.188 = ₩6,077,214 → ₩6,077K · SOLO ₩6,195K · 절약 ₩118K [§171 v10]
-    'lvz-fs-set-680': 4960000,                         // FS Set FW680+Mast84+Stab180 (€2580.83×1800 + 500K)×1.188 = ₩6,112,854 → ₩6,113K · SOLO ₩6,231K · 절약 ₩118K [§171 v10]
-    'lvz-fs-set-790': 5250000,                         // FS Set FW790+Mast96+Stab180 (€2747.50×1800 + 500K)×1.188 = ₩6,469,254 → ₩6,469K · SOLO ₩6,588K · 절약 ₩119K [§171 v10]
-    'lvz-fs-set-900': 5330000,                         // FS Set FW900+Mast96+Stab180 (€2789.17×1800 + 500K)×1.188 = ₩6,558,354 → ₩6,558K · SOLO ₩6,677K · 절약 ₩119K [§171 v10]
+    'lvz-fs-set-540': 5190000,                         // DMJ retail: FW540 + Mast84 + STAB 180
+    'lvz-fs-set-680': 5290000,                         // DMJ retail: FW680 + Mast84 + STAB 180
+    'lvz-fs-set-790': 5490000,                         // DMJ retail: FW790 + Mast96 + STAB 180
+    'lvz-fs-set-900': 5590000,                         // DMJ retail: FW900 + Mast96 + STAB 180
 
     // Takoon Foil Front Wings (FOIL_FW ship 200K baked)
     'tkn-flow': 1070000,                               // Foil Flow FW 1050 (€499×1800 + 200K)×1.188 = ₩1,304,662 → ₩1,305K [§171 v6]
