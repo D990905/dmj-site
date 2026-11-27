@@ -57,6 +57,10 @@ function setup(options = {}) {
     gearForSave(){return null},p0CurrentId(){return CUR.openedRecId}
   };
   ctx.window.RDStorage=ctx.RDStorage;
+  if(options.cloud) {
+    ctx.window.RDCloud=ctx.RDCloud={ensureTrack:options.cloud};
+    ctx.window.DMJAuth=ctx.DMJAuth={currentUserId:()=>options.owner ? options.owner() : 'synthetic-owner'};
+  }
   ['autoRecordRideLoad','renderKpis','renderCompare','renderGuestBanner','renderRace','renderRiderNote',
    'renderInputSources','renderHistogram','renderTimeline','renderTurns','renderTurnExtras','renderPerfExtra',
    'renderSessions','renderTraining','populateReplayGhost','renderPhysiology','renderEnvironment','renderTrack',
@@ -145,6 +149,38 @@ for(const compact of [false,true]) {
     assert.strictEqual(e.analysisWinds.length,0);
   });
 }
+test('private cloud GPX opens without a local cache and is available to replay',async()=>{
+  const e=setup({missing:true,cloud:async(id,opts)=>{
+    assert.strictEqual(id,'new-id');assert.strictEqual(opts.readOnly,true);
+    return {ok:true,trackText:'<gpx>owned ride</gpx>'};
+  }});
+  e.ctx.openSavedSession(e.rec);
+  await Promise.resolve();
+  assert.strictEqual(e.CUR.openedRecId,'new-id');
+  assert.strictEqual(e.CUR.session.samples.length,15);
+  assert.strictEqual(e.CUR.windDir,210);
+  assert.strictEqual(e.ctx.RDStorage.loadTrack('new-id'),null);
+  assert.deepStrictEqual(e.alerts,[]);
+});
+test('private cloud result is discarded when active account changes',async()=>{
+  let owner='synthetic-owner', done;
+  const e=setup({missing:true,owner:()=>owner,cloud:()=>new Promise(res=>done=res)});
+  e.ctx.openSavedSession(e.rec);
+  owner='another-account';done({ok:true,trackText:'<gpx>private</gpx>'});
+  await Promise.resolve();
+  assert.strictEqual(e.CUR.session,e.oldSession);
+  assert.strictEqual(e.CUR.openedRecId,'old-id');
+});
+test('late private cloud result does not replace a more recently selected track',async()=>{
+  let done;
+  const e=setup({missing:true,cloud:()=>new Promise(res=>done=res)});
+  e.ctx.openSavedSession(e.rec);
+  e.CUR.requestSeq++;
+  done({ok:true,trackText:'<gpx>private</gpx>'});
+  await Promise.resolve();
+  assert.strictEqual(e.CUR.session,e.oldSession);
+  assert.strictEqual(e.CUR.openedRecId,'old-id');
+});
 test('invalid GPX preserves previous session without changing inputs',()=>{
  const e=setup({parseFault:true});e.ctx.openSavedSession(e.rec);
  assert.strictEqual(e.CUR.openedRecId,'old-id');assert.strictEqual(e.CUR.session,e.oldSession);

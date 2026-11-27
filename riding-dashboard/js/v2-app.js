@@ -4586,9 +4586,9 @@
     if (!rec || !window.RDStorage) return;
     if (!cloudAttempted && window.RDCloud && !RDStorage.loadTrack(rec.id)) {
       var owner = window.DMJAuth && DMJAuth.currentUserId();
-      RDCloud.ensureTrack(rec.id).then(function(result){
+      RDCloud.ensureTrack(rec.id, { readOnly: true }).then(function(result){
         if (owner !== DMJAuth.currentUserId() || request.seq!==CUR.requestSeq || request.scope!==(window.RDStorage&&window.RDStorage.nsPrefix?window.RDStorage.nsPrefix():'rd_')) return;
-        if (result.ok) openSavedSession(rec, true, request);
+        if (result.ok) openSavedSession(rec, true, request, result.trackText);
         else alertLine("기록 복원 실패: 연결을 확인한 뒤 다시 시도하세요.");
       });
       return true;
@@ -4604,8 +4604,10 @@
        29.09km(=4.0 under powered 트랙)' 로 바뀌고 진짜 고래불이 사라졌다.
        열기에 실패하면 아무것도 안 바뀌는 게 맞다 — 이전 세션의 정체성이
        그대로 남아야 그 세션을 저장할 수 있다. */
-    var gpx = null;
-    try { gpx = RDStorage.loadTrack(rec.id); } catch (e) { gpx = null; }
+    var gpx = arguments[3];
+    if (typeof gpx !== 'string' || !gpx) {
+      try { gpx = RDStorage.loadTrack(rec.id); } catch (e) { gpx = null; }
+    }
 
     /* Prepare a saved session without losing the session currently on screen.
        Parser/analysis failures must not change the next Save target or its inputs.

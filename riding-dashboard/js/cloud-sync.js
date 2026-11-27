@@ -436,10 +436,15 @@
    *   파일 메타 조회 없이 RLS 경로 규약으로 직접 다운로드(.gz → 평문 순).
    * 반환 Promise<{ok, source}>. 실패해도 reject 안 함.
    * ============================================================ */
-  function ensureTrack(id) {
+  function ensureTrack(id, options) {
+    // Viewing a private cloud track does not require room for a second copy.
+    // The legacy caller still gets its cache-first behavior by default.
+    var readOnly = !!(options && options.readOnly);
     var downloadOwner = null;
     if (!id) return Promise.resolve({ ok: false, reason: 'no-id' });
-    if (readLocalTrack(id)) return Promise.resolve({ ok: true, source: 'local' });
+    var localText = readLocalTrack(id);
+    if (localText) return Promise.resolve(readOnly ?
+      { ok: true, source: 'local', trackText: localText } : { ok: true, source: 'local' });
 
     /* uid 는 client() 안에서 읽는다 — ?session 딥링크는 auth 해소 전에
        호출될 수 있어, _ensureClient() 가 끝난 뒤라야 uid 가 확정된다. */
@@ -457,6 +462,10 @@
     }).then(function (text) {
       if (uid() !== downloadOwner) return {ok:false,reason:'account-changed'};
       if (typeof text !== 'string' || !text) return { ok: false, reason: 'empty' };
+      if (readOnly) {
+        if (readTomb()[id]) return { ok: false, reason: 'deleted' };
+        return { ok: true, source: 'cloud', trackText: text };
+      }
       if (!global.RDStorage || !global.RDStorage.withSessionLock) return {ok:false,reason:'safe-storage-lock-unavailable'};
       return global.RDStorage.withSessionLock(function () {
         if (uid() !== downloadOwner) return {ok:false,reason:'account-changed'};
