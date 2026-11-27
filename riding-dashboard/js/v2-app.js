@@ -4580,16 +4580,37 @@
     return got;
   }
 
+  function readSavedTrack(id) {
+    var store = window.RDStorage || Store;
+    var scope = store && store.nsPrefix ? store.nsPrefix() : 'rd_';
+    var auth = window.DMJAuth;
+    var owner = auth && auth.currentUserId();
+    function stillOpenAccount() {
+      return scope === (store && store.nsPrefix ? store.nsPrefix() : 'rd_')
+        && (!auth || owner === auth.currentUserId());
+    }
+    return Promise.resolve().then(function () {
+      return stillOpenAccount() && store && (store.loadTrackAsync ? store.loadTrackAsync(id) : store.loadTrack(id));
+    }).then(function (local) {
+      if (!stillOpenAccount()) return null;
+      if (local) return local;
+      if (!window.RDCloud) return null;
+      return RDCloud.ensureTrack(id, {readOnly:true}).then(function (r) {
+        return stillOpenAccount() && r.ok ? r.trackText || store.loadTrack(id) : null;
+      });
+    }).catch(function () {return null;});
+  }
+
   function openSavedSession(rec, cloudAttempted) {
     var request = arguments[2] || {seq:CUR.requestSeq=(CUR.requestSeq||0)+1,scope:window.RDStorage&&window.RDStorage.nsPrefix?window.RDStorage.nsPrefix():'rd_'};
     if(request.seq!==CUR.requestSeq||request.scope!==(window.RDStorage&&window.RDStorage.nsPrefix?window.RDStorage.nsPrefix():'rd_'))return;
     if (!rec || !window.RDStorage) return;
-    if (!cloudAttempted && window.RDCloud && !RDStorage.loadTrack(rec.id)) {
-      var owner = window.DMJAuth && DMJAuth.currentUserId();
-      RDCloud.ensureTrack(rec.id, { readOnly: true }).then(function(result){
-        if (owner !== DMJAuth.currentUserId() || request.seq!==CUR.requestSeq || request.scope!==(window.RDStorage&&window.RDStorage.nsPrefix?window.RDStorage.nsPrefix():'rd_')) return;
-        if (result.ok) openSavedSession(rec, true, request, result.trackText);
-        else alertLine("기록 복원 실패: 연결을 확인한 뒤 다시 시도하세요.");
+    if (!cloudAttempted && !RDStorage.loadTrack(rec.id) &&
+        (window.RDCloud || RDStorage.loadTrackAsync)) {
+      readSavedTrack(rec.id).then(function(gpx){
+        if (request.seq!==CUR.requestSeq || request.scope!==(window.RDStorage&&window.RDStorage.nsPrefix?window.RDStorage.nsPrefix():'rd_')) return;
+        if (gpx) openSavedSession(rec, true, request, gpx);
+        else alertLine("이 기록의 경로를 열지 못했습니다. 계정 연결을 확인하거나 원본 GPX를 다시 불러와 주세요.");
       });
       return true;
     }
@@ -11029,11 +11050,11 @@
     host.appendChild(card);
   }
 
-  function buildGhost() {
+  function buildGhost(restoredTrack) {
     var sel = $('replay-ghost');
     if (!sel || sel.hidden || !sel.value || !Store || !Store.loadTrack) return null;
     var gpx = null;
-    try { gpx = Store.loadTrack(sel.value); } catch (e) { gpx = null; }
+    try { gpx = restoredTrack || Store.loadTrack(sel.value); } catch (e) { gpx = null; }
     if (!gpx) return null;
     try {
       var gs = sessionFromStoredTrack(gpx);
@@ -11369,7 +11390,7 @@
        탭을 열면 보여야 한다. */
     try { renderTraining(); } catch (e) {}
     var rp = $('btn-replay');
-    if (rp) rp.addEventListener('click', function () {
+    if (rp) rp.addEventListener('click', async function () {
       if (!CUR.session) {
         alertLine('라이딩 기록을 먼저 선택하거나 GPX·VKX·CSV 파일을 불러와 주세요.');
         return;
@@ -11388,6 +11409,12 @@
            예전에는 조용히 고스트 없이 열려서 기능이 죽은 것처럼 보였다. */
         var gh = buildGhost();
         var gsel = $('replay-ghost');
+        if (!gh && gsel && !gsel.hidden && gsel.value && typeof readSavedTrack === 'function') {
+          var ghostId = gsel.value, primarySession = CUR.session;
+          var track = await readSavedTrack(ghostId);
+          if (CUR.session !== primarySession || gsel.value !== ghostId) return;
+          gh = buildGhost(track);
+        }
         if (!gh && gsel && !gsel.hidden && gsel.value) {
           alertLine('That comparison session could not be loaded \u2014 opening '
             + 'the replay without it.');
@@ -11604,11 +11631,15 @@
             var saveOwner = DMJAuth.currentUserId();
             sb.textContent = '계정에 저장 중…';
             document.dispatchEvent(new CustomEvent('rd:save-state', {detail:{state:'syncing', text:'이 기기에 저장됨 · 계정 동기화 중…'}}));
-            RDCloud.pushSession(res.record, Store.loadTrack(res.record.id)).then(function(result){
+            readSavedTrack(res.record.id).then(function(track){
+              if (saveOwner !== DMJAuth.currentUserId() || !track) return {ok:false};
+              return RDCloud.pushSession(res.record, track);
+            }).then(function(result){
               if (saveOwner !== DMJAuth.currentUserId() || CUR.session !== saveOwnerSession) return;
-              sb.textContent = result.ok ? '계정 저장 완료' : '동기화 다시 시도';
-              sb.disabled = result.ok;
-              document.dispatchEvent(new CustomEvent('rd:save-state', {detail:{state:result.ok?'saved':'error', text:result.ok?'이 기기와 계정에 저장 완료':'이 기기에 저장됨 · 계정 동기화 실패, 다시 저장해 주세요.'}}));
+              var complete = result.ok && result.track;
+              sb.textContent = complete ? '계정 저장 완료' : '동기화 다시 시도';
+              sb.disabled = !!complete;
+              document.dispatchEvent(new CustomEvent('rd:save-state', {detail:{state:complete?'saved':'error', text:complete?'이 기기와 계정에 저장 완료':'이 기기에 저장됨 · 계정 동기화 실패, 다시 저장해 주세요.'}}));
             }).catch(function(){if (saveOwner !== DMJAuth.currentUserId() || CUR.session !== saveOwnerSession) return; sb.disabled=false;sb.textContent='동기화 다시 시도';document.dispatchEvent(new CustomEvent('rd:save-state',{detail:{state:'error',text:'이 기기에 저장됨 · 계정 연결을 확인하고 다시 저장해 주세요.'}}));});
           }
         } else {

@@ -51,6 +51,20 @@ jobs:
         with:
           # Upload only the staged public site
           path: '_site'
+      - name: Wait for the Pages artifact to be visible
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?name=github-pages"
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --max-time 10 -H 'Accept: application/vnd.github+json' "$url" |
+              python3 -c 'import json, sys; sys.exit(0 if any(a["name"] == "github-pages" and not a["expired"] for a in json.load(sys.stdin)["artifacts"]) else 1)'; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Pages artifact was uploaded but did not become visible in this workflow run."
+          exit 1
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

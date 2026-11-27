@@ -14,7 +14,7 @@ function block(start, end) {
   return source.slice(a, b);
 }
 const code = [
-  block('  function openSavedSession(', '  /* 화면 상단에 한 줄 안내'),
+  block('  function readSavedTrack(', '  /* 화면 상단에 한 줄 안내'),
   block('  function loadGpxText(', '  /* §543'),
   block('  function show(session,', '  /* 세션 시그니처'),
   block('  function applyWind(dir, mode)', '  var qaApplying = false;'),
@@ -155,7 +155,7 @@ test('private cloud GPX opens without a local cache and is available to replay',
     return {ok:true,trackText:'<gpx>owned ride</gpx>'};
   }});
   e.ctx.openSavedSession(e.rec);
-  await Promise.resolve();
+  await new Promise(setImmediate);
   assert.strictEqual(e.CUR.openedRecId,'new-id');
   assert.strictEqual(e.CUR.session.samples.length,15);
   assert.strictEqual(e.CUR.windDir,210);
@@ -166,8 +166,9 @@ test('private cloud result is discarded when active account changes',async()=>{
   let owner='synthetic-owner', done;
   const e=setup({missing:true,owner:()=>owner,cloud:()=>new Promise(res=>done=res)});
   e.ctx.openSavedSession(e.rec);
+  await new Promise(setImmediate);
   owner='another-account';done({ok:true,trackText:'<gpx>private</gpx>'});
-  await Promise.resolve();
+  await new Promise(setImmediate);
   assert.strictEqual(e.CUR.session,e.oldSession);
   assert.strictEqual(e.CUR.openedRecId,'old-id');
 });
@@ -175,9 +176,10 @@ test('late private cloud result does not replace a more recently selected track'
   let done;
   const e=setup({missing:true,cloud:()=>new Promise(res=>done=res)});
   e.ctx.openSavedSession(e.rec);
+  await new Promise(setImmediate);
   e.CUR.requestSeq++;
   done({ok:true,trackText:'<gpx>private</gpx>'});
-  await Promise.resolve();
+  await new Promise(setImmediate);
   assert.strictEqual(e.CUR.session,e.oldSession);
   assert.strictEqual(e.CUR.openedRecId,'old-id');
 });

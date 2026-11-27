@@ -249,6 +249,7 @@
   function loadTrack(id) {
     try {
       var rec = readAll().filter(function (r) { return r.id === id; })[0];
+      if (rec && rec.trackBackend === 'idb') return null;
       var key = rec && rec.trackRef && rec.trackRef.indexOf(trackKey(id) + ':rev:') === 0 ? rec.trackRef : trackKey(id);
       var t = global.localStorage ? global.localStorage.getItem(key) : null;
       // A record imported from another store may reference its private revision key.
@@ -256,6 +257,47 @@
       return (typeof t === 'string' && t) ? t : null;
     } catch (e) { return null; }
   }
+  /* Overflow revisions use an account-scoped immutable key. The local
+     session list remains the commit point; no existing GPX is evicted. */
+  function trackDb(scope, mode, op) {
+    return new Promise(function (resolve, reject) {
+      if (!global.indexedDB) { reject(new Error('track-db-unavailable')); return; }
+      var request = global.indexedDB.open('dmj_private_ride_tracks_v1', 1);
+      request.onupgradeneeded = function () { request.result.createObjectStore('tracks'); };
+      request.onerror = function () { reject(request.error); };
+      request.onblocked = function () { reject(new Error('track-db-blocked')); };
+      request.onsuccess = function () {
+        var db = request.result;
+        if (scope !== nsPrefix()) { db.close(); reject(new Error('account-changed')); return; }
+        try {
+          var tx = db.transaction('tracks', mode);
+          var q = op(tx.objectStore('tracks'));
+          tx.oncomplete = function () { db.close(); resolve(q.result); };
+          tx.onabort = tx.onerror = function () { db.close(); reject(tx.error || new Error('track-db-transaction')); };
+        } catch(e) { db.close(); reject(e); }
+      };
+    });
+  }
+  function validOverflowRef(rec) {
+    return rec && rec.trackBackend === 'idb' && typeof rec.trackRef === 'string'
+      && rec.trackRef.indexOf(trackKey(rec.id) + ':rev:') === 0;
+  }
+  function loadTrackAsync(id) {
+    var immediate = loadTrack(id);
+    if (immediate) return Promise.resolve(immediate);
+    var scope = nsPrefix(), rec = readAll().filter(function(r) {return r.id === id;})[0];
+    if (!validOverflowRef(rec)) return Promise.resolve(null);
+    var key = rec.trackRef;
+    return trackDb(scope, 'readonly', function(store) { return store.get(key); }).then(function (text) {
+      if (scope !== nsPrefix()) return null;
+      var current = readAll().filter(function(r) {return r.id === id;})[0];
+      return validOverflowRef(current) && current.trackRef === key && typeof text === 'string' ? text : null;
+    }).catch(function () {return null;});
+  }
+  function removeOverflow(scope, key) {
+    return trackDb(scope, 'readwrite', function(store) {return store.delete(key);}).catch(function () {});
+  }
+
   /* ============================================================
    * §509 트랙 압축 저장 — RDTRK1
    *
@@ -579,7 +621,7 @@
     };
   }
 
-  function saveSession(meta, analysis) {
+  function saveSession(meta, analysis, allowOverflow) {
     var rec = buildRecord(meta, analysis);
     var arr = readAll();
     var commitKey = K_SESSIONS(), beforeList = global.localStorage.getItem(commitKey);
@@ -696,25 +738,40 @@
     if (payload && payload.length > MAX_TRACK_CHARS) {
       return {ok:false,error:"기록 용량이 너무 커 저장하지 못했습니다. 기존 기록은 유지됩니다. 원본 파일을 보관해 주세요."};
     }
-    // Stage under a new immutable key. The single list write is the commit point;
-    // no existing track is overwritten before or after a failed commit.
-    var stagedKey = null;
-    if (replacedIdx >= 0 && !payload) rec.trackRef = prev.trackRef;
-    try {
-      if (payload) {
-        stagedKey = trackKey(rec.id) + ':rev:' + Date.now() + '-' + Math.random().toString(36).slice(2);
-        global.localStorage.setItem(stagedKey, payload);
-        rec.trackRef = stagedKey; rec.hasTrack = true;
-      }
+    // Stage under a new immutable key. The list write is the commit point.
+    var scope = nsPrefix(), stagedKey = null;
+    var saveError = '저장하지 못했습니다. 기존 기록은 유지됩니다. 원본 파일을 보관해 주세요.';
+    if (replacedIdx >= 0 && !payload) {
+      rec.trackRef = prev.trackRef;
+      rec.trackBackend = prev.trackBackend;
+      rec.hasTrack = rec.hasTrack || !!(validOverflowRef(prev) && prev.hasTrack);
+    }
+    function finish() {
       if (K_SESSIONS() !== commitKey || global.localStorage.getItem(commitKey) !== beforeList)
         throw new Error('concurrent-change');
       global.localStorage.setItem(commitKey, JSON.stringify(arr));
       return {ok:true,record:rec};
-    } catch (e) {
+    }
+    function failure(e) {
+      return {ok:false,error:e && e.message === 'concurrent-change' ?
+        '다른 창에서 기록이 변경되었습니다. 목록을 새로 확인한 뒤 저장해 주세요.' : saveError};
+    }
+    if (payload) {
+      stagedKey = trackKey(rec.id) + ':rev:' + Date.now() + '-' + Math.random().toString(36).slice(2);
+      rec.trackRef = stagedKey; rec.hasTrack = true;
+      try { global.localStorage.setItem(stagedKey, payload); }
+      catch (e) {
+        if (!allowOverflow || !e || (e.name !== 'QuotaExceededError' && e.name !== 'NS_ERROR_DOM_QUOTA_REACHED')) return failure(e);
+        rec.trackBackend = 'idb';
+        return trackDb(scope, 'readwrite', function(store) {return store.add(payload, stagedKey);}).then(function () {
+          try { return finish(); } catch (err) { return removeOverflow(scope, stagedKey).then(function () {return failure(err);}); }
+        }, failure);
+      }
+    }
+    try { return finish(); }
+    catch (e) {
       if (stagedKey) { try { global.localStorage.removeItem(stagedKey); } catch (_) {} }
-      return {ok:false,error:e.message === 'concurrent-change' ?
-        '다른 창에서 기록이 변경되었습니다. 목록을 새로 확인한 뒤 저장해 주세요.' :
-        '저장하지 못했습니다. 기존 기록은 유지됩니다. 원본 파일을 보관해 주세요.'};
+      return failure(e);
     }
   }
 
@@ -730,7 +787,7 @@
     });
   }
   function saveSessionWithLock(meta, analysis) {
-    return withSessionLock(function () { return saveSession(meta, analysis); });
+    return withSessionLock(function () { return saveSession(meta, analysis, true); });
   }
   function mutateSessionWithLock(kind, id, value, expectedRevision) {
     return withSessionLock(function () {
@@ -850,7 +907,8 @@
     var res = writeAll(arr);
     if (!res.ok) return res;
     removeTrack(id);
-    if (target && target.trackRef) { try { global.localStorage.removeItem(target.trackRef); } catch (_) {} }
+    if (validOverflowRef(target)) removeOverflow(nsPrefix(), target.trackRef);
+    else if (target && target.trackRef) { try { global.localStorage.removeItem(target.trackRef); } catch (_) {} }
     var sig = target && target.sig;
     if (sig) {
       var stillUsed = false;
@@ -2260,6 +2318,7 @@ function suggestLandWorkout(gap, profile, prefs, history, opts) {
     deleteSession: deleteSession,
     clearAll: clearAll,
     loadTrack: loadTrack,
+    loadTrackAsync: loadTrackAsync,
     personalBests: personalBests,
     careerStats: careerStats,
     saveEditState: saveEditState,
