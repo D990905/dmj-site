@@ -86,7 +86,8 @@
       </div>
 
       <p class="lab center mt-4">
-        로그인하지 않아도 라이딩 분석은 쓸 수 있습니다 — 다만 이 브라우저에만 남습니다.
+        로그인하지 않고 <a href="riding-dashboard/v2.html"><strong>라이딩 대시보드 열기</strong></a><br>
+        로그인하지 않으면 기록은 이 브라우저에만 저장됩니다.
       </p>
     </div>
   </div>
@@ -170,8 +171,9 @@ document.addEventListener('DOMContentLoaded', function () {
       // Whitelist common destinations.
       var allow = ['admin/index.html', 'admin/outlet.html', 'admin/operations.html', 'inquiry.html', 'cart.html', 'quote.html', 'profile.html', 'skill-assessment.html', 'find-my-gear.html', 'membership.html', 'consult.html'];
       var dest = new URL(r, location.origin + '/');
-      var readOnlyDashboard = dest.pathname === '/riding-dashboard/v2.html' && dest.searchParams.get('review') === 'readonly';
-      if (dest.origin === location.origin && (allow.indexOf(dest.pathname.slice(1)) >= 0 || readOnlyDashboard)) return dest.pathname.slice(1) + dest.search + dest.hash;
+      var dashboardDestination = dest.pathname === '/riding-dashboard/v2.html' &&
+        ((!dest.search && !dest.hash) || dest.searchParams.get('review') === 'readonly');
+      if (dest.origin === location.origin && (allow.indexOf(dest.pathname.slice(1)) >= 0 || dashboardDestination)) return dest.pathname.slice(1) + dest.search + dest.hash;
       return null;
     } catch (e) { return null; }
   }
