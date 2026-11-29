@@ -1,7 +1,7 @@
 /* v2 shared analysis workspace: one frame drives production Track/Graph/Table/Polar. */
 (function(g){
   'use strict';
-  var P=g.RDAnalysisWorkspace,store=P.createAnalysisStore(),host=null,frame=null,views=[],pending=null;
+  var P=g.RDAnalysisWorkspace,store=P.createAnalysisStore(),host=null,frame=null,views=[],pending=null,windApplyHandler=null;
   function el(tag,text,parent){
     var n=document.createElement(tag);
     if(text!=null)n.textContent=text;
@@ -165,9 +165,11 @@
     var wind=number('풍향 °',controls);
     wind.value=s.wind.directionDeg==null?'':s.wind.directionDeg;
     button('풍향 적용',controls,function(){
-      store.dispatch({
-        type:'wind',directionDeg:wind.value===''?null:Number(wind.value)
-      })
+      if(wind.value===''||!Number.isFinite(Number(wind.value)))return;
+      var direction=((Number(wind.value)%360)+360)%360;
+      if(windApplyHandler)windApplyHandler(direction);
+      else store.setWind({directionDeg:direction});
+
     });
     var applyBin=button('빈을 먼저 선택하세요',controls,function(){
       if(pending){
@@ -336,13 +338,13 @@
     var mans=(detected||[]).map(function(m){
       return Object.assign({},m,{startIdx:m.startIdx,endIdx:m.endIdx})
     });
+    var wind=Object.prototype.hasOwnProperty.call(meta,'windDir')?{
+      directionDeg:meta.windDir,source:meta.windSource||'unknown',reference:meta.windReference||'unknown',confidence:meta.windConfidence||null
+    }:null;
     store.dispatch({
-      type:'open',trace:{
+      type:'open',wind:wind,trace:{
         id:id,label:meta.label||id,session:session,gearId:meta.gearId||'unknown',windSpeedKt:typeof meta.windSpeedKt==='number'?meta.windSpeedKt:null,maneuvers:mans
       }
-    });
-    if(meta.windDir!=null)store.dispatch({
-      type:'wind',directionDeg:meta.windDir,source:meta.windSource||'unknown',reference:meta.windReference||'unknown',confidence:meta.windConfidence||null
     });
   }
   function resizeViews(){
@@ -351,7 +353,7 @@
   if(document.addEventListener)document.addEventListener('shown.bs.tab',resizeViews);
   if(g.addEventListener)g.addEventListener('resize',resizeViews);
   g.RDP0Panel={
-    open:open,store:store,getFrame:function(){
+    open:open,store:store,setWindApplyHandler:function(fn){windApplyHandler=fn},getFrame:function(){
       return frame
     },destroy:destroy
   };

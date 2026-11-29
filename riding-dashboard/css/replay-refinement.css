@@ -91,3 +91,73 @@
 .rd-map-speed:focus-visible{outline:2px solid #22b8cf;outline-offset:2px}
 
 @media(max-width:600px){.rd-summary-map .leaflet-bottom.leaflet-left{bottom:90px}}
+
+/* Replay route hierarchy: compact visual key, separate from map controls. */
+.replay .replay__speedlegend{max-width:calc(100% - 80px);box-sizing:border-box;gap:6px;background:#142129ee;border-color:#dce8e638;border-radius:9px;padding:8px 10px;pointer-events:auto;overflow-x:auto;white-space:nowrap}
+.replay .replay__route-key,.replay .replay__speed-key,.replay .replay__speed-key .rd-speed-tiers{display:flex;align-items:center;gap:8px}
+.replay .replay__route-key>span{display:inline-flex;align-items:center;gap:5px}
+.replay .replay__route-key i{display:inline-block;width:12px;height:3px;background:#f7ffd4;border-radius:2px}
+.replay .replay__route-key .rp-key-current{width:10px;height:10px;background:#e5f47d;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%)}
+.replay .replay__route-key .rp-key-ghost{height:0;border-top:2px dashed #ba99ef;background:none;border-radius:0}
+.replay .replay__speedlegend:focus-visible{outline:2px solid #e5f47d;outline-offset:2px}
+.replay .rd-ph__rot{transform-origin:center;filter:drop-shadow(0 2px 3px #0009)}
+@media(max-width:620px){.replay .replay__speedlegend{right:8px;top:8px;padding:6px 8px;overflow:visible}.replay .replay__route-key{flex-wrap:wrap;gap:4px 7px}.replay .replay__speed-key{align-items:flex-start;gap:6px}.replay .replay__speed-key .rd-speed-tiers{min-width:0;flex:1 1 auto;flex-wrap:wrap;gap:3px 6px}.replay .replay__speed-key .rd-speed-tiers>span{flex:none}}
+
+/* Keep the transport calm: the map and playhead are primary, analysis is opt-in. */
+.replay #replay-detail[hidden]{display:none!important}
+.replay .replay__detail{flex:0 0 auto;background:#13232f;min-width:0}
+.replay .replay__scrubrow{border-top:1px solid #ffffff19;min-width:0}
+.replay .replay__scrubwrap{min-width:0}
+.replay .replay__scrubwrap::before{content:"";position:absolute;inset:9px 0;height:4px;background:#647d9055;border-radius:999px;pointer-events:none}
+.replay .replay__timeline:not(.is-visible){visibility:hidden}
+.replay .replay__scrubwrap .replay__scrub{width:100%;height:4px}
+.replay .replay__scrub::-webkit-slider-thumb{width:13px;height:13px;background:var(--rp-accent);border:0}
+.replay .replay__scrub::-moz-range-thumb{width:13px;height:13px;background:var(--rp-accent);border:0}
+.replay .replay__speed-select,.replay .replay__detail-toggle{flex:none;background:#223542;color:#e7eff4;border:1px solid #49606f;border-radius:7px;min-height:34px;padding:0 8px;font:600 11px system-ui,sans-serif}
+.replay .replay__detail-toggle{cursor:pointer;white-space:nowrap}
+.replay .replay__detail-toggle[aria-expanded="true"]{color:var(--rp-accent);border-color:var(--rp-accent)}
+.replay .replay__track-labels{display:flex;gap:12px;padding:4px 8px;font:600 10px system-ui,sans-serif}
+.replay .replay__track-labels>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.replay .replay__detail .replay__timetoggle{display:inline-flex;flex:none;border:1px solid #49606f;border-radius:6px;overflow:hidden}
+.replay .replay__detail .replay__timetoggle button{appearance:none;border:0;background:#223542;color:#c9d7df;padding:6px;font:600 10px system-ui,sans-serif;cursor:pointer}
+.replay .replay__detail .replay__timetoggle button.is-active{color:#eaffac;background:#354a4e}
+@media(max-width:768px){
+ .replay .replay__speed-select{margin-left:auto}
+ .replay .replay__detail .replay__trackrow{flex-direction:column}
+ .replay .replay__detail .replay__trackctl{max-width:none;justify-content:flex-start;flex-wrap:wrap}
+ .replay .replay__detail .replay__track{height:58px}
+}
+
+/* Map-first replay: no visual key or map controls over the navigation canvas. */
+.replay .replay__chips{display:none}
+.replay .replay__detail{max-height:min(44dvh,300px);overflow:auto}
+.replay .replay__detailhead{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 12px 2px;color:#b7c9d5;font:600 11px system-ui,sans-serif}
+.replay .replay__detailhead .replay__speed-select{margin:0}
+.replay .replay__detail-toggle[aria-pressed="true"]{color:var(--rp-accent);border-color:var(--rp-accent)}
+.replay .replay__detail-key{position:static;display:flex;flex-wrap:wrap;gap:6px;margin:5px 12px;color:#dce7ee;font-size:11px}
+.replay .replay__detail-key[hidden],.replay #replay-ghost-label[hidden]{display:none!important}
+.replay .replay__detail-key .rd-speed-tiers{display:flex;flex-wrap:wrap;gap:4px 8px}
+.replay .replay__detail .replay__mapctl{position:static;max-width:none;margin:0 12px 8px;box-shadow:none;z-index:auto;justify-content:flex-start;background:#0d1c26;padding:3px 6px;border:1px solid #ffffff17}
+.replay .replay__detail .replay__track{height:82px}
+@media(max-width:768px){
+ .replay.replay--no-video .replay__lcol{height:auto;max-height:none}
+ .replay.replay--no-video .replay__rider{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:5px 11px;min-width:0}
+ .replay.replay--no-video .replay-rider__name{flex:1;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:11px}
+ .replay.replay--no-video .replay-rider__clock,.replay.replay--no-video .replay-rider__metrics>[data-metric]:not([data-metric="sog"]){display:none}
+ .replay.replay--no-video .replay-rider__metrics{flex:none;gap:0}
+ .replay.replay--no-video .replay-rider__num{font-size:16px}
+ .replay.replay--no-video .replay-rider__lbl{display:inline;margin-right:4px}
+}
+.replay.replay--graphs-open .replay__chips{display:flex}
+.replay .replay-rider__short-date{display:none}
+@media(max-width:768px){
+ .replay.replay--no-video .replay__rider{width:max-content;max-width:calc(100% - 20px)}
+ .replay.replay--no-video .replay-rider__name{display:none}
+ .replay.replay--no-video .replay-rider__short-date{display:block;font:600 11px system-ui,sans-serif;color:#b7c9d5;margin-right:9px}
+}
+@media(max-width:768px){
+ .replay.replay--no-video .replay__lcol{width:auto;right:auto;max-width:calc(100% - 20px)}
+ .replay.replay--no-video .replay__lcol>.replay__rider{width:auto;max-width:none;white-space:nowrap}
+ .replay.replay--no-video .replay-rider__short-date{white-space:nowrap;flex:none}
+ .replay.replay--no-video .replay-rider__metrics{display:flex;flex-direction:row}
+}

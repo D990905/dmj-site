@@ -949,6 +949,7 @@
        탭 전환·창 크기 변경·테마 전환 어느 경로든 같은 곳으로 들어온다. */
     var lastW = 0, lastH = 0;
     function refit() {
+      if (windMap !== map || !mapHost.isConnected) return;
       var w2 = mapHost.clientWidth, h2 = mapHost.clientHeight;
       if (!w2 || !h2) return;                 /* 아직 숨어 있다 */
       if (w2 === lastW && h2 === lastH) return;
@@ -959,6 +960,7 @@
     /* 바람 화살표 격자 — 지도 위에 5×5. 풍향이 바뀌면 회전만 시킨다. */
     var arrows = [];
     function buildArrows() {
+      if (windMap !== map || !mapHost.isConnected) return;
       arrows.forEach(function (m) { try { map.removeLayer(m); } catch (e) {} });
       arrows = [];
       var b = map.getBounds();
@@ -1063,7 +1065,7 @@
       liveTimer = setTimeout(function () { updateLive(wd); }, 90);
     });
     applyBtn.addEventListener('click', function () {
-      applyWind(((parseFloat(slider.value) % 360) + 360) % 360, null);
+      applyManualWind(parseFloat(slider.value));
     });
   }
 
@@ -1364,7 +1366,51 @@
          + '-' + String(d.getDate()).padStart(2, '0');
   }
 
+  function renderRecordedSetup(host, rec) {
+    var d = rec && rec.setup;
+    if (!d || typeof d !== 'object') return;
+    var card = el('section', 'card mb-3');
+    var head = el('div', 'card-header');
+    head.appendChild(el('h3', 'card-title', '저장된 라이딩 셋업'));
+    card.appendChild(head);
+    var body = el('div', 'card-body');
+    var list = el('dl', 'mb-0');
+    function row(label, value) {
+      if (value == null || value === '') return;
+      list.appendChild(el('dt', 'lab', label));
+      list.appendChild(el('dd', 'mb-2', String(value)));
+    }
+    function deg(v) { return Number.isFinite(v) ? v + '°' : null; }
+    function holes(v) {
+      return v && Number.isFinite(v.frontScrewFromNose) && Number.isFinite(v.rearScrewFromTail)
+        ? '앞나사: 노즈에서 ' + v.frontScrewFromNose + '번 / 뒷나사: 테일에서 ' + v.rearScrewFromTail + '번' : null;
+    }
+    row('보드', d.board && d.board.name);
+    row('체중', rec.rider && Number.isFinite(rec.rider.weightKg) ? rec.rider.weightKg + ' kg' : null);
+    if (d.frontWing && d.frontWing.name) row('프론트 포일', d.frontWing.name + (d.frontWing.riderConfirmed === false ? ' (앱 기록, 실사용 미확인)' : ''));
+    if (d.handWing) row('윙 면적', Number.isFinite(d.handWing.sizeM2) ? d.handWing.sizeM2 + ' m²' : '미기록');
+    row('마스트 레이크', d.mast && deg(d.mast.rakeDeckDeg));
+    if (d.mast && deg(d.mast.frontShimDeg) && deg(d.mast.rearShimDeg)) row('앞·뒤 심', deg(d.mast.frontShimDeg) + ' / ' + deg(d.mast.rearShimDeg) + (d.mast.shimConfirmed === false ? ' (기억 기준, 미확인)' : ''));
+    row('리어윙 각도', d.rearWing && deg(d.rearWing.angleDeg));
+    var fs = d.footstraps || {}, during = fs.duringRide || {}, after = fs.afterRide || {};
+    row('주행 중 앞 풋스트랩', holes(during.front));
+    row('주행 중 뒤 풋스트랩', holes(during.rear));
+    row('주행 후 변경한 뒤 풋스트랩', holes(after.rear));
+    var wind = d.wind || {}, avg = wind.reportedAverageKt;
+    if (Array.isArray(avg) && avg.length === 2 && avg.every(Number.isFinite)) row('현장 풍속', avg.join('–') + ' kt' + (Number.isFinite(wind.laterKt) ? ', 후반 약 ' + wind.laterKt + ' kt' : ''));
+    var obs = d.observations || {};
+    row('주행 느낌', obs.overall); row('스타보드', obs.starboard); row('포트', obs.port); row('풍하', obs.downwind);
+    if (!list.childNodes.length) return;
+    body.appendChild(list);
+    card.appendChild(body);
+    host.appendChild(card);
+  }
+
   function renderConditionSetup(host) {
+    var saved = CUR.openedRecId && window.RDStorage && RDStorage.listSessions().find(function (r) {return r.id === CUR.openedRecId;});
+    var setupHost = el('div'); setupHost.id = 'cond-recorded-setup';
+    host.appendChild(setupHost);
+    renderRecordedSetup(setupHost, saved);
     /* ── 트랙: 탄 부분만 남긴다 ── */
     var tc = el('div', 'card');
     var th = el('div', 'card-header');
@@ -1456,7 +1502,7 @@
         if (CUR.sessionGear) { CUR.sessionGear.surface = o.id; CUR.gearDirty = true; }
         else { CUR.sessionGear = Object.assign({}, gearSelection(), { surface: o.id }); CUR.gearDirty = true; }
         document.dispatchEvent(new CustomEvent('rd:dirty'));
-        refreshGearViews();
+        applyConditions();
       });
       grp.appendChild(b);
     });
@@ -1469,17 +1515,6 @@
         + ' cm at the foil tip and ' + cur.wingMarginCm + ' cm at the wing tip.' : '.')));
     card.appendChild(body);
     host.appendChild(card);
-  }
-
-  /* 장비나 바다를 바꾸면: 컨디션의 두 카드와, 장비를 읽는 코치를 다시 그린다.
-     (예전엔 선택기가 코치 안에 있어서 renderCoach 하나로 됐다) */
-  function refreshGearViews() {
-    var gh = $('cond-gear');
-    if (gh) { while (gh.firstChild) gh.removeChild(gh.firstChild); renderGearPicker(gh); }
-    var sh = $('cond-sea');
-    if (sh) { while (sh.firstChild) sh.removeChild(sh.firstChild); renderSeaState(sh); }
-    try { renderCoach(CUR.analysis, CUR.vps, CUR.whatIf); }
-    catch (e) { if (window.console) console.error('[v2 §588] coach refresh', e); }
   }
 
   /* Bin table · 회전 손실 — 퍼포먼스 탭으로 */
@@ -1513,6 +1548,7 @@
     var inp = el('input', 'form-control num'); inp.type = 'number';
     inp.min = '0'; inp.max = '359'; inp.step = '1'; inp.style.width = '120px';
     inp.value = a.windDir != null ? String(Math.round(a.windDir)) : '';
+    inp.defaultValue = inp.value;
     inp.id = 'rd-wind-number'; c1.appendChild(inp); row.appendChild(c1);
 
     var c2 = el('div', 'col-auto');
@@ -1530,7 +1566,9 @@
     /* 엔진 note 는 값을 끼워 만든 한글 문장이라 사전 번역이 안 된다
        (§452). 배너에는 구조화된 필드로 만든 영문만 쓰고, 자세한 근거는
        아래 'Wind direction sources' 표가 담당한다. */
-    if (!est) {
+    if (a.windDir == null) {
+      src.textContent = '풍향 미입력';
+    } else if (!est) {
       src.textContent = 'Currently ' + Math.round(a.windDir) + '° (manual)';
     } else {
       var line = 'Currently ' + Math.round(a.windDir) + '° from track estimate '
@@ -1549,10 +1587,7 @@
     try { renderWindConfirm(host, a, est); } catch (e) {}
 
     btn.addEventListener('click', function () {
-      var v = parseFloat(inp.value);
-      if (!isFinite(v)) return;
-      document.dispatchEvent(new CustomEvent('rd:dirty'));
-      applyWind(((v % 360) + 360) % 360, null);
+      applyManualWind(parseFloat(inp.value));
     });
     reBtn.addEventListener('click', function () { document.dispatchEvent(new CustomEvent('rd:dirty')); applyWind(null, 're-estimate'); });
 
@@ -9421,6 +9456,10 @@
     }
     if (!CUR.openedRecId && isToday) return gearSnapshot();
     /* 저장된 세션을 다시 연 경우 */
+    if (CUR.openedRecId && !CUR.gearDirty && window.RDStorage) {
+      var opened = RDStorage.listSessions().find(function (r) {return r.id === CUR.openedRecId;});
+      if (opened && opened.setup) return opened.gear || null; // Do not persist catalog defaults as observed gear.
+    }
     if (CUR.sessionGear) return gearSnapshot();   /* 그 줄에 기록돼 있던 것 */
     if (CUR.gearDirty) {                          /* 사용자가 직접 골랐다 */
       var g = gearSnapshot();
@@ -9556,12 +9595,9 @@
               CUR.restoredInputs.wing = false;
               if (CUR.restoredInputs.src) CUR.restoredInputs.src.wing = 'gear';
             }
-            try { renderInputSources(); } catch (e) {}
-            /* 윙이 바뀌면 성능 점수의 기준이 바뀐다 — 다시 계산한다 */
-            try { applyWind(null, 'keep'); return; } catch (e) {}
           }
         }
-        refreshGearViews();                 /* §588 — 선택기가 컨디션 탭에 있다 */
+        applyConditions();
       });
       col.appendChild(s);
       return col;
@@ -9594,7 +9630,7 @@
     var rider = null;
     try {
       var r = RDStorage.loadRider() || {};
-      rider = r.weightKg || null;
+      rider = riderFromForm().weightKg || r.weightKg || null;
     } catch (e) {}
     if (!rider) {
       body.appendChild(el('div', 'text-secondary mt-3',
@@ -10509,6 +10545,21 @@
 
   /* 풍향을 바꾸면 분석 전체를 다시 돌린다 — 택/자이브·VMG·폴라가 전부
      풍향에 매달려 있어서 부분 갱신은 틀린 화면을 만든다. */
+  function applyManualWind(dir) {
+    if (!CUR.session || !Number.isFinite(dir)) return false;
+    document.dispatchEvent(new CustomEvent('rd:dirty'));
+    applyWind(((dir % 360) + 360) % 360, null);
+    return true;
+  }
+
+  function applyConditions() {
+    if (!CUR.session) return;
+    riderFromFormSynced();
+    var input = $('rd-wind-number');
+    if (input && input.value !== input.defaultValue && applyManualWind(parseFloat(input.value))) return;
+    applyWind(null, 'keep');
+  }
+
   function applyWind(dir, mode) {
     if (!CUR.session) return;
     var est = CUR.est;
@@ -10529,6 +10580,7 @@
   }
 
   var qaApplying = false;
+  var syncingAnalysisFrame = false;
   function show(session, analysis, name, est, fullSession) {
     CUR.session = session; CUR.name = name; CUR.est = est;
     CUR.windDir = analysis.windDir;
@@ -10550,6 +10602,15 @@
     }
     var pageBody=document.querySelector&&document.querySelector('.page-body');if(pageBody)pageBody.style.visibility='';
     plots.length = 0;
+    // Commit the track and wind together before any dashboard view reads the frame.
+    if (window.RDP0Panel) {
+      syncingAnalysisFrame = true;
+      try {
+    RDP0Panel.open(session, analysis, { id: p0CurrentId(), label: CUR.name || session.trackName || '현재 세션', windDir: CUR.windDir, windSource: CUR.est ? 'track-estimate' : 'manual', windReference: 'north', windConfidence: CUR.est && CUR.est.confidence, gearId: JSON.stringify(gearForSave()), windSpeedKt: windSpeedFromForm() });
+      } catch (e) {
+        if (window.console) console.error('[v2] analysis workspace refresh', e);
+      } finally { syncingAnalysisFrame = false; }
+    }
     /* §539 (옥대표 "세션 제목 수정가능하게 해줘") — 파일명이 그대로
        제목이 되어 'Waterspeed 2026-09-03T05.21.45.000Z' 처럼 읽히지 않는다.
        storage 에 saveSessionTitle/loadSessionTitle 이 **이미 있었는데**
@@ -10632,6 +10693,7 @@
     renderPhysiology(analysis);
     renderEnvironment(analysis, est);
     renderTrack(session, analysis);
+    if (window.RDP0Panel) p0AttachTacticalInspection();
     /* §522 — 지도가 만들어진 **다음**이라야 강조 레이어를 얹을 수 있다 */
     try { renderSegmentStepper(analysis); } catch (e) {}
     renderAttitude(session, analysis, CUR.fusion);
@@ -10644,7 +10706,6 @@
        whatIf 를 남겨 둔다(예전에는 CUR 에 없어 undefined 가 넘어갔다). */
     CUR.whatIf = whatIf;
     renderCoach(analysis, vps, whatIf);
-    if (window.RDP0Panel) RDP0Panel.open(session, analysis, { id: p0CurrentId(), label: CUR.name || session.trackName || '현재 세션', windDir: CUR.windDir, windSource: CUR.est ? 'track-estimate' : 'manual', windReference: 'north', windConfidence: CUR.est && CUR.est.confidence, gearId: JSON.stringify(gearForSave()), windSpeedKt: windSpeedFromForm() });
     document.dispatchEvent(new CustomEvent('rd:rendered', {detail:{identity:session.startEpoch, demo:!!CUR.isDemo, saved:!!CUR.openedRecId, wind:CUR.windDir}}));
   }
 
@@ -11529,8 +11590,7 @@
       document.dispatchEvent(new CustomEvent('rd:save-state', {detail:{state:'saving', text:'분석과 기록을 저장하는 중…'}}));
       /* Recompute with exactly the inputs being persisted; preserve wind. */
       try {
-        riderFromFormSynced();
-        applyWind(null, 'keep');
+        applyConditions();
         /* Reanalysis can replace the displayed session with its edited copy.
            Guard the subsequent async write against navigation, not that copy. */
         saveOwnerSession = CUR.session;
@@ -11658,26 +11718,11 @@
     var rb = $('btn-rider');
     if (rb) rb.addEventListener('click', function () {
       if (!CUR.session) return;
-      riderFromFormSynced();
-      applyWind(null, 'keep');
+      applyConditions();
       document.dispatchEvent(new CustomEvent('rd:analyzed'));
     });
-    /* §498 — 풍속 입력에 핸들러가 **아예 없었다.** 값을 바꿔도 아무 일도
-       일어나지 않았고, 다른 버튼이 재분석을 부를 때까지 반영되지 않았다.
-       풍속은 AWA·AWS·트림 요구량의 유일한 입력이라 바뀌면 바로 다시
-       계산해야 한다. 풍향은 건드리지 않는다('keep'). */
-    var wsIn = $('in-windspeed');
-    if (wsIn) {
-      var wsLast = wsIn.value;
-      var wsApply = function () {
-        if (!CUR.session) return;
-        if (wsIn.value === wsLast) return;   /* 값이 안 바뀌었으면 재계산 안 함 */
-        wsLast = wsIn.value;
-        applyWind(null, 'keep');
-      };
-      wsIn.addEventListener('change', wsApply);
-      wsIn.addEventListener('blur', wsApply);
-    }
+    // Wind speed is committed with the other conditions on Apply/Save.
+    // Redrawing on blur could remove the wind Apply button before its click.
     $('v2-file').addEventListener('change', function (e) {
       CUR.isDemo = false;
       loadFiles(e.target.files);
@@ -11696,8 +11741,9 @@
   });
   /* 편집을 코드에서도 걸 수 있게 최소 API 를 연다 — 자동 검증과
      추후 딥링크(공유 URL 에 제외 구간 담기)에 쓴다. */
+  if (window.RDP0Panel) RDP0Panel.setWindApplyHandler(applyManualWind);
   if (window.RDP0Panel) RDP0Panel.store.subscribe(function(state, action) {
-    if (!CUR.session || !CUR.analysis) return;
+    if (syncingAnalysisFrame || !CUR.session || !CUR.analysis) return;
     if (action.type === 'inspection') {
       var r=p0CurrentRider(), utc=state.inspection.utcMs;
       if(!r || utc==null)return;

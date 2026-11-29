@@ -19,7 +19,7 @@ ok('★ 면적이 있는 윙일 때만', /if \(hw && hw\.areaM2 > 0 && wi\)/.tes
 ok('★ 출처 꼬리표도 gear 로 바꾼다 (§557)',
    /CUR\.restoredInputs\.src\.wing = 'gear'/.test(code));
 ok('★★ 윙이 바뀌면 점수를 다시 계산한다 (기준이 바뀐다)',
-   /applyWind\(null, 'keep'\); return;/.test(code));
+   /applyConditions\(\);/.test(code) && /function applyConditions\(\)[\s\S]{0,450}applyWind\(null, 'keep'\)/.test(code));
 
 console.log('\n[2] 저장 직전에 한 번 더 맞춘다');
 ok('★ 공통 헬퍼가 있다', /function riderFromFormSynced\(\)/.test(code));

@@ -707,6 +707,7 @@
         return {ok:false,error:'다른 창에서 이 기록을 저장했습니다. 최신 기록을 다시 연 뒤 변경해 주세요.'};
       rec.revision = Number(prev.revision || 0) + 1;
       rec.id = prev.id;                     /* 트랙 키·문답 답변이 id 에 묶인다 */
+      if (prev.setup && typeof prev.setup === 'object') rec.setup = prev.setup; // Retain rider notes when re-saving conditions.
       if (prev.gear && !rec.gear) rec.gear = prev.gear;   /* 붙여 둔 장비 보존 */
       /* §594 — 게스트 세션을 다시 저장해도 게스트로 남는다 */
       if (prev.guest && !rec.guest) rec.guest = prev.guest;

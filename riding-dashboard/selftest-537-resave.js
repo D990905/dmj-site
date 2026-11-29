@@ -71,5 +71,15 @@ ok('★ 다시 올리면 트랙이 붙는다', e5.S.listSessions()[0].hasTrack==
 ok('줄은 그대로 하나', e5.S.listSessions().length===1);
 ok('id 도 그대로', c2.record.id===c1.record.id);
 
+var e6=env();
+var z=e6.S.saveSession({name:'Historical ride',dateEpoch:2,sig:'SETUP'},A).record;
+var setup={mast:{rakeDeckDeg:5},rearWing:{angleDeg:0},footstraps:{duringRide:{rear:{frontScrewFromNose:8}},afterRide:{rear:{frontScrewFromNose:9},appliesToLoggedRide:false}}};
+z.setup=setup;
+z.gear={boardName:'QA Test Board 85L'};
+e6.store.rd_sessions_v1=JSON.stringify([z]);
+var res=e6.S.saveSession({name:z.name,dateEpoch:2,replaceId:z.id,expectedRevision:z.revision,windDir:290},A);
+ok('라이딩 조건 재저장 후 기록된 셋업을 보존',res.ok&&JSON.stringify(res.record.setup)===JSON.stringify(setup));
+ok('라이딩 조건 재저장 후 기록된 보드 이름과 행 ID 유지',res.ok&&res.record.gear.boardName==='QA Test Board 85L'&&res.record.id===z.id&&e6.S.listSessions().length===1);
+
 console.log('\n' + pass + '/' + (pass+fail) + ' 통과');
 process.exit(fail?1:0);

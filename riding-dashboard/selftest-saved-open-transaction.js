@@ -17,7 +17,7 @@ const code = [
   block('  function readSavedTrack(', '  /* 화면 상단에 한 줄 안내'),
   block('  function loadGpxText(', '  /* §543'),
   block('  function show(session,', '  /* 세션 시그니처'),
-  block('  function applyWind(dir, mode)', '  var qaApplying = false;'),
+  block(source.includes('  function applyManualWind(') ? '  function applyManualWind(' : '  function applyWind(dir, mode)', '  var qaApplying = false;'),
   block('  function restoreRiderInputs(', '  function openSavedSession('),
   block('  function reapplyEdits()', '  function renderEditBar()'),
   block('  function restoreSavedExclusions(', '  /* §487')

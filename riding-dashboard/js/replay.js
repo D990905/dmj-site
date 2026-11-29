@@ -694,36 +694,49 @@
     var i0 = sampleIndexAtTime(R.samples, lo);
     var i1 = sampleIndexAtTime(R.samples, hi);
     if (i1 < R.samples.length - 1) i1++;
-    var maxKt = R.maxKt;
     var legend = el('replay-speedlegend');
-    if (legend && global.RDMapV2) { legend.innerHTML=global.RDMapV2.speedScale.legendHtml();legend.style.display='block'; }
-    var pts = [];
-    var legStarts = {};
-    ((R.session && R.session.legs) || []).forEach(function(leg){legStarts[leg.start]=true;});
-    for (var i = i0; i < i1; i++) {
-      var p0 = R.samples[i], p1 = R.samples[i + 1];
-      if (legStarts[i + 1] || !replaySegmentValid(p0, p1)) continue;
-      var kt = typeof p1.speed==='number'&&isFinite(p1.speed)?p1.speed*KT:null;
-      var seg = L.polyline([[p0.lat, p0.lng], [p1.lat, p1.lng]], {
-        /* 가는 선 — 트랙이 마커·바람 격자를 가리지 않게 (Danny
-           2026-05-24: 항적선이 굵다 → 가늘게). */
-        color: trackColorKt(kt), weight: 2.5, opacity: 0.95
-      });
-      seg.addTo(R.map);
-      R.mapTrack.push(seg);
-      pts.push([p0.lat, p0.lng]);
+    if (legend) {
+      legend.hidden = !R.speedLegendOpen;
+      if (R.speedLegendOpen && global.RDMapV2) {
+        legend.innerHTML = global.RDMapV2.speedScale.legendHtml();
+      }
     }
-    if (R.samples[i1]) pts.push([R.samples[i1].lat, R.samples[i1].lng]);
-
+    var pts = [];
+    function route(samples, legs, from, to, comparison) {
+      var groups = {}, legStarts = {}, prevColor = null, active = null;
+      (legs || []).forEach(function (leg) { legStarts[leg.start] = true; });
+      for (var i = from; i < to; i++) {
+        var p0 = samples[i], p1 = samples[i + 1];
+        if (legStarts[i + 1] || !replaySegmentValid(p0, p1)) { active = null; continue; }
+        var color = comparison ? R.ghost.color : trackColorKt(Number.isFinite(p1.speed) ? p1.speed * KT : null);
+        if (!active || color !== prevColor) {
+          active = [[p0.lat, p0.lng]];
+          (groups[color] || (groups[color] = [])).push(active);
+        }
+        active.push([p1.lat, p1.lng]);
+        pts.push([p0.lat, p0.lng], [p1.lat, p1.lng]);
+        prevColor = color;
+      }
+      return groups;
+    }
+    function paint(groups, list, opts) {
+      Object.keys(groups).forEach(function (color) {
+        list.push(L.polyline(groups[color], Object.assign({color:color,interactive:false},opts)).addTo(R.map));
+      });
+    }
+    var primary = route(R.samples, R.session && R.session.legs, i0, i1, false);
+    var casing = [];
+    Object.keys(primary).forEach(function (color) { casing = casing.concat(primary[color]); });
+    if (casing.length) R.mapTrack.push(L.polyline(casing, {
+      color:'#111d27', weight:4.7, opacity:.72, interactive:false
+    }).addTo(R.map));
+    paint(primary, R.mapTrack, {weight:2.6,opacity:.86});
     if (R.ghost && R.ghost.session) {
-      var gs=R.ghost.session.samples, ghostLegStarts={};
-      (R.ghost.session.legs || []).forEach(function(leg){ghostLegStarts[leg.start]=true;});
-      var shift=R.t0-gs[0].t+R.ghost.align.offsetSec;
-      for(var gi=1;gi<gs.length;gi++){
-        if(gs[gi].t+shift<lo || gs[gi-1].t+shift>hi || ghostLegStarts[gi] || !replaySegmentValid(gs[gi-1],gs[gi]))continue;
-        var ghostPts=[[gs[gi-1].lat,gs[gi-1].lng],[gs[gi].lat,gs[gi].lng]];
-        R.mapGhostTrack.push(L.polyline(ghostPts,{color:trackColorKt(typeof gs[gi].speed==='number'&&isFinite(gs[gi].speed)?gs[gi].speed*KT:null),weight:2.5,opacity:.7}).addTo(R.map));
-        Array.prototype.push.apply(pts,ghostPts);
+      var gs=R.ghost.session.samples, shift=R.t0-gs[0].t+R.ghost.align.offsetSec;
+      if (gs[0].t+shift<=hi && gs[gs.length-1].t+shift>=lo) {
+        var ghost = route(gs,R.ghost.session.legs,sampleIndexAtTime(gs,lo-shift),
+          Math.min(gs.length-1,sampleIndexAtTime(gs,hi-shift)+1),true);
+        paint(ghost,R.mapGhostTrack,{weight:2.2,opacity:.84,dashArray:'5 6'});
       }
     }
     // 회전 마커 — 범위 안의 것만
@@ -734,10 +747,19 @@
       var col = m.type === 'gybe' ? '#EF7D00'
         : (m.type === 'tack' ? '#33A1FF' : '#8295A8');
       var mk = L.circleMarker([ap.lat, ap.lng], {
-        radius: 5, stroke: false, weight: 0, fillColor: col, fillOpacity: 0.45
+        radius: 2.6, stroke: true, color:'#17242d', weight:1, fillColor:col, fillOpacity:0.66, interactive:false
       });
       mk.addTo(R.map); R.mapMans.push(mk);
     });
+
+    if (!R.mapWake) {
+      R.mapWake = [
+        L.polyline([], {color:'#13202a',weight:6,opacity:.9,interactive:false}).addTo(R.map),
+        L.polyline([], {color:'#f7ffd4',weight:3,opacity:.96,interactive:false}).addTo(R.map)
+      ];
+    }
+    R.mapWake.forEach(function (layer) {layer.bringToFront();});
+    updateRecentWake(R.curState);
 
     // 선택 프레임 범위가 지도에 꽉 차게
     if (pts.length > 1 && !R.mapUserMoved) {
@@ -746,6 +768,27 @@
         R.map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 18 });
       } catch (e) { R._mapProg = false; }
     }
+  }
+
+  function updateRecentWake(st) {
+    if (!R.mapWake) return;
+    var S=R.samples, last=sampleIndexAtTime(S,R.playT);
+    var floor=Math.max(R.mapLinked ? R.winStart : R.t0,R.playT-20);
+    var legStarts=R.mapLegStarts;
+    if (!legStarts) {
+      legStarts=R.mapLegStarts={};
+      ((R.session && R.session.legs) || []).forEach(function (leg) {legStarts[leg.start]=true;});
+    }
+    var path=[];
+    if(st && Number.isFinite(st.lat) && Number.isFinite(st.lng) && R.playT>=floor &&
+       (!R.mapLinked || R.playT<=R.winEnd) && S[last] && S[last].t>=floor) {
+      path.push([st.lat,st.lng]);
+      for(var i=last;i>=0&&S[i].t>=floor;i--){
+        path.push([S[i].lat,S[i].lng]);
+        if(i===0||legStarts[i]||!replaySegmentValid(S[i-1],S[i]))break;
+      }
+    }
+    R.mapWake.forEach(function(layer){layer.setLatLngs(path);});
   }
 
   /* 동적 보드 아이콘 — 세일 거동 매핑 상수 (보기 좋은 기본값, Danny
@@ -918,33 +961,6 @@
                레드라인. 격자보다 위 레이어(z 6 · C · Danny 2026-05-24). */
             '<canvas id="replay-ladder" class="replay__ladder" ' +
               'aria-hidden="true"></canvas>' +
-            '<div class="replay__speedlegend" id="replay-speedlegend" aria-label="항적 속도 범례"></div>' +
-            '<div class="replay__mapctl">' +
-              '<button type="button" class="replay__mapbtn" id="replay-tiles" aria-pressed="false">위성 지도</button>' +
-              '<button type="button" class="replay__mapbtn" id="replay-prev-turn" title="이전 회전으로 이동">‹ 이전 회전</button>' +
-              '<button type="button" class="replay__mapbtn" id="replay-next-turn" title="다음 회전으로 이동">다음 회전 ›</button>' +
-              '<button type="button" class="replay__mapbtn replay__mapbtn--ico" ' +
-                'id="replay-map-zoomout" aria-label="Zoom out map">－</button>' +
-              '<button type="button" class="replay__mapbtn replay__mapbtn--ico" ' +
-                'id="replay-map-zoomin" aria-label="Zoom in map">＋</button>' +
-              '<button type="button" class="replay__mapbtn" id="replay-recenter" ' +
-                'title="Center on board">⊕ Center</button>' +
-              /* 보드 추적 토글 — 켜면 재생 중 지도가 보드를 따라 팬한다
-                 (F · Danny 2026-05-24). 끄면 지도 고정. */
-              '<button type="button" class="replay__mapbtn" id="replay-mapmode" ' +
-                'aria-pressed="false" title="Keep the board centered and ' +
-                'pan the map to follow it">🎯 Track Board</button>' +
-              /* 보드 바우 끝 앵커 선 토글 2개 — 검정(풍향 축)·빨강(ladder
-                 rung). 기본 둘 다 켜짐 (Danny 2026-05-25). */
-              '<button type="button" class="replay__mapbtn is-on" ' +
-                'id="replay-axis-toggle" aria-pressed="true" ' +
-                'title="Wind axis line through the board (along the wind)">' +
-                '<span style="color:#11161f">●</span> Wind Axis</button>' +
-              '<button type="button" class="replay__mapbtn is-on" ' +
-                'id="replay-ladder-toggle" aria-pressed="true" ' +
-                'title="Ladder rung line through the board (across the wind)">' +
-                '<span style="color:#d6162a">●</span> Ladder</button>' +
-            '</div>' +
           '</div>' +
           /* 세션 통계 요약 타일 — 나란히 뷰에서만 좌측 컬럼 하단에 노출
              (setLayout 이 hidden 토글). 영상·지도 뷰는 하단 타일이 지도/
@@ -972,19 +988,7 @@
       '<div class="replay__scrubrow">' +
         '<button type="button" class="replay__btn replay__btn--play" ' +
           'id="replay-play" aria-label="Play">▶</button>' +
-        '<button type="button" class="replay__btn" id="replay-stop" ' +
-          'aria-label="Stop (to start)" title="Stop — back to start">⏹</button>' +
         '<span class="replay__clock" id="replay-clock" aria-live="off">0:00 / 0:00</span>' +
-        /* §198-B (Danny 2026-06-04) — playback clock time-mode toggle.
-           옥대표님 요청: "당일 실제 시간도 선택해서 볼 수 있게". chart axis
-           의 .time-toggle 컴포넌트 재사용 (dashboard.css:142-153) — 일관성.
-           localStorage 'dmj_rd_replay_time_mode' 로 mode 영구. */
-        '<div class="time-toggle replay__timetoggle" id="replay-time-toggle" ' +
-          'role="group" aria-label="재생 시간 표기 — 경과 또는 실제">' +
-          '<button type="button" data-rmode="elapsed" class="is-active" ' +
-            'aria-pressed="true">경과</button>' +
-          '<button type="button" data-rmode="clock" aria-pressed="false">실제</button>' +
-        '</div>' +
         /* §533 race-aware 타임라인 (Sailnjord 벤치마킹) — 스크러버 뒤에
            깔리는 띠. 풍상/풍하를 색으로 나누고 회전 자리에 눈금을 찍는다.
            세일요드가 이걸 'race-aware timeline' 이라 부르는데, 요점은
@@ -996,23 +1000,40 @@
           '<input type="range" id="replay-scrub" class="replay__scrub" ' +
             'min="0" max="1000" value="0" step="1" aria-label="Time scrubber">' +
         '</div>' +
-        '<div class="replay__speed" id="replay-speed" role="group" ' +
-          'aria-label="Playback speed"></div>' +
+        '<select class="replay__speed-select" id="replay-speed" aria-label="재생 속도"></select>' +
+        '<button type="button" class="replay__detail-toggle" id="replay-detail-toggle" ' +
+          'aria-expanded="false" aria-controls="replay-detail">상세 분석</button>' +
       '</div>' +
 
       /* 하단 — 가로 메인 트랙 스트립 */
+      '<div class="replay__detail" id="replay-detail" hidden>' +
+      '<div class="replay__detailhead">' +
+        '<label for="replay-focus-metric">그래프 지표</label>' +
+        '<select id="replay-focus-metric" class="replay__speed-select"></select>' +
+        '<button type="button" id="replay-focus-legend" class="replay__detail-toggle" aria-pressed="false">속도 범례</button>' +
+        '<button type="button" id="replay-focus-turns" class="replay__detail-toggle" aria-pressed="false">회전 눈금</button>' +
+        '<button type="button" id="replay-mini-opt" class="replay__detail-toggle" aria-pressed="false">미니 그래프</button>' +
+      '</div>' +
+      '<div class="replay__speed-key replay__detail-key" id="replay-speedlegend" aria-label="항적 속도 범례" hidden></div>' +
+
       '<div class="replay__trackrow">' +
         '<div class="replay__trackwrap">' +
           (R.ghost ?
             '<div id="replay-track-labels" aria-label="Replay riders" ' +
-              'style="position:absolute;z-index:2;left:12px;top:3px;' +
-              'display:flex;gap:12px;pointer-events:none;font:600 10px system-ui,sans-serif">' +
+              'class="replay__track-labels">' +
               '<span id="replay-primary-label"></span>' +
               '<span id="replay-ghost-label"></span>' +
             '</div>' : '') +
           '<canvas id="replay-track" class="replay__track"></canvas>' +
         '</div>' +
         '<div class="replay__trackctl">' +
+          '<button type="button" class="replay__tbtn" id="replay-stop" title="처음으로" aria-label="처음으로">↺</button>' +
+          '<div class="time-toggle replay__timetoggle" id="replay-time-toggle" ' +
+          'role="group" aria-label="재생 시간 표기 — 경과 또는 실제">' +
+          '<button type="button" data-rmode="elapsed" class="is-active" ' +
+            'aria-pressed="true">경과</button>' +
+          '<button type="button" data-rmode="clock" aria-pressed="false">실제</button>' +
+        '</div>' +
           '<button type="button" class="replay__tbtn" id="replay-zoomout" ' +
             'title="Zoom out track" aria-label="Zoom out track">－</button>' +
           '<button type="button" class="replay__tbtn" id="replay-zoomin" ' +
@@ -1022,6 +1043,33 @@
             'aria-pressed="true" title="Link track zoom to map range">' +
             '🔗 Link Map</button>' +
         '</div>' +
+      '</div>' +
+            '<div class="replay__mapctl">' +
+              '<button type="button" class="replay__mapbtn" id="replay-tiles" aria-pressed="false">위성 지도</button>' +
+              '<button type="button" class="replay__mapbtn" id="replay-prev-turn" title="이전 회전으로 이동">‹ 이전 회전</button>' +
+              '<button type="button" class="replay__mapbtn" id="replay-next-turn" title="다음 회전으로 이동">다음 회전 ›</button>' +
+              '<button type="button" class="replay__mapbtn replay__mapbtn--ico" ' +
+                'id="replay-map-zoomout" aria-label="Zoom out map">－</button>' +
+              '<button type="button" class="replay__mapbtn replay__mapbtn--ico" ' +
+                'id="replay-map-zoomin" aria-label="Zoom in map">＋</button>' +
+              '<button type="button" class="replay__mapbtn" id="replay-recenter" ' +
+                'title="Center on board">⊕ Center</button>' +
+              /* 보드 추적 토글 — 켜면 재생 중 지도가 보드를 따라 팬한다
+                 (F · Danny 2026-05-24). 끄면 지도 고정. */
+              '<button type="button" class="replay__mapbtn" id="replay-mapmode" ' +
+                'aria-pressed="false" title="Keep the board centered and ' +
+                'pan the map to follow it">🎯 Track Board</button>' +
+              /* 보드 바우 끝 앵커 선 토글 2개 — 검정(풍향 축)·빨강(ladder
+                 rung). 기본 둘 다 켜짐 (Danny 2026-05-25). */
+              '<button type="button" class="replay__mapbtn" ' +
+                'id="replay-axis-toggle" aria-pressed="false" ' +
+                'title="Wind axis line through the board (along the wind)">' +
+                '<span style="color:#11161f">●</span> Wind Axis</button>' +
+              '<button type="button" class="replay__mapbtn" ' +
+                'id="replay-ladder-toggle" aria-pressed="false" ' +
+                'title="Ladder rung line through the board (across the wind)">' +
+                '<span style="color:#d6162a">●</span> Ladder</button>' +
+            '</div>' +
       '</div>';
 
     document.body.appendChild(v);
@@ -1095,7 +1143,10 @@
         '</div>';
     });
     card.innerHTML =
-      '<div class="replay-rider__name">' + escapeHtml(R.riderName) + '</div>' +
+      '<div class="replay-rider__name" title="' + escapeHtml(R.riderName) + '">' + escapeHtml(R.riderName) + '</div>' +
+      '<div class="replay-rider__short-date">' + (Number.isFinite(R.session.startEpoch)
+        ? (new Date(R.session.startEpoch).getMonth() + 1) + '월 ' + new Date(R.session.startEpoch).getDate() + '일'
+        : '라이딩 기록') + '</div>' +
       '<div class="replay-rider__clock" id="replay-rider-clock">0:00 elapsed</div>' +
       '<div class="replay-rider__metrics">' + rows + '</div>';
   }
@@ -1301,6 +1352,8 @@
     }
     R.mapGhostPlayhead = null; R.mapGhostTrack = [];
     R.ghost = null; R.ghostState = null; R.ghostTrackScale = null;
+    var ghostKey = global.document && global.document.querySelector('.rp-key-ghost');
+    if (ghostKey) ghostKey.parentNode.remove();
     R.leadMode = 'me'; R.lead = 'me'; R.leadNow = 'me';
     var labels = el('replay-track-labels');
     if (labels && labels.parentNode) labels.parentNode.removeChild(labels);
@@ -1667,7 +1720,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    var padL = 8, padR = 8, padT = 16, padB = 16;
+    var padL = 36, padR = 8, padT = 12, padB = 17;
     var plotW = Math.max(w - padL - padR, 10);
     var plotH = Math.max(h - padT - padB, 10);
     R.trackPlot = { x: padL, y: padT, w: plotW, h: plotH };
@@ -1706,17 +1759,31 @@
       }
     }
 
-    // 선택 지표 — 각자 범위로 정규화해 겹쳐 그린다
+    // 한 번에 한 지표. 비교 세션의 데이터는 SOG 차트에서만 같은 축에 표시한다.
     var i0 = sampleIndexAtTime(R.samples, winLo);
     if (i0 > 0) i0--;
     var i1 = sampleIndexAtTime(R.samples, winHi);
     if (i1 < R.samples.length - 1) i1++;
     R.graphs.forEach(function (g) {
-      if (g.state !== 'data' || !R.shown[g.def.key]) return;
+      if (g.state !== 'data' || g.def.key !== (R.trackMetric || 'sog')) return;
       var rng = g.vmax - g.vmin || 1;
       function yFor(val) {
         return padT + plotH - (clamp(val, g.vmin, g.vmax) - g.vmin) / rng * plotH;
       }
+      ctx.save();
+      ctx.font = '10px system-ui,sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#a8bac7';
+      [0, .5, 1].forEach(function (r) {
+        var value = g.vmin + r * rng;
+        var n = g.def.unit === 'spd' ? toSpeed(value) : value;
+        var y = yFor(value);
+        ctx.strokeStyle = '#ffffff16';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillText(String(Math.round(n)), padL - 5, y + 3);
+      });
+      ctx.restore();
       // SOG 는 면 채움으로 강조
       if (g.def.key === 'sog') {
         ctx.beginPath();
@@ -1760,7 +1827,7 @@
        공간 궤적도 별도로 표시하지만, 하단 replay-track 만 봐도 두 주자의
        진행과 현재 위치를 비교할 수 있게 한다. */
     R.ghostTrackScale = null;
-    if (R.ghost) {
+    if (R.ghost && (R.trackMetric || 'sog') === 'sog') {
       var ghostSamples = R.ghost.session.samples;
       /* 기본 SOG 곡선과 반드시 같은 축을 쓴다 (mergeGhostRange 로 이미
          고스트 최고속까지 포함된 범위다). 자체 축을 만들면 안 된다. */
@@ -1804,7 +1871,7 @@
 
     // 회전(택/자이브) 마커 — 창 안의 것만
     var mans = (R.analysis && R.analysis.maneuvers) || [];
-    mans.forEach(function (m) {
+    if (R.trackTurnMarks) mans.forEach(function (m) {
       var ap = R.samples[m.apexIdx];
       if (!ap || ap.t < winLo || ap.t > winHi) return;
       var mx = xFor(ap.t);
@@ -2138,19 +2205,18 @@
      색만 바꾼다. 헤딩 회전·세일 방향도 같은 규칙으로. */
   // Restrained top-view board: pearl hull, graphite deck and a small bow accent.
   // Keep rotation hooks and the existing wind-driven sail pivot unchanged.
-  var BOARD_ME = { board: '#E9EEEC', deck: '#34434A', sail: '#D9E5E5', accent: '#DCEB81' };
+  var BOARD_ME = { board:'#e5f47d', sail:'#e2f0ed' };
   function ghostBoardColors(color) {
-    return { board: color || '#B8A3DA', deck: '#34434A', sail: '#D9E5E5', accent: '#FFFFFF' };
+    return { board:color || '#b8a3da', sail:'#eee6ff' };
   }
   function boardIconHtml(c) {
     return '<div class="rd-ph"><div class="rd-ph__rot">' +
       '<svg viewBox="-44 -44 88 88" width="56" height="56" aria-hidden="true">' +
-      '<path class="rd-ph__board" d="M0,-26 C5,-20 7,-8 6,8 L4,21 Q0,23 -4,21 L-6,8 C-7,-8 -5,-20 0,-26Z" fill="' + c.board + '"/>' +
-      '<path d="M-2,0 L2,0 L2,17 L-2,17Z" fill="' + c.deck + '" fill-opacity=".65"/>' +
-      '<g class="rd-ph__sail">' +
-      '<path d="M0,-13 Q9,0 6,19 Q2,16 0,13Z" fill="' + c.sail + '" fill-opacity=".86"/>' +
-      '<path d="M0,-13 L0,14" stroke="' + c.board + '" stroke-width="1"/>' +
-      '</g></svg></div></div>';
+      '<circle cx="0" cy="0" r="23" fill="#13202a" fill-opacity=".92" stroke="#f5f8ed" stroke-width="2.4"/>' +
+      '<g class="rd-ph__sail"><path d="M0,-9 Q15,-3 13,11 Q5,10 0,4Z" fill="' + c.sail + '" fill-opacity=".64"/></g>' +
+      '<path class="rd-ph__board" d="M0,-29 L11,11 L0,6 L-11,11Z" fill="' + c.board + '" stroke="#13202a" stroke-width="2" stroke-linejoin="round"/>' +
+      '<circle cx="0" cy="0" r="2.6" fill="#13202a"/>' +
+      '</svg></div></div>';
   }
 
   /* 동적 보드 아이콘 — 세일 신호각 산출 (Danny 2026-05-24).
@@ -2182,6 +2248,7 @@
      가장자리에 닿으면 부드럽게 보드를 다시 중앙으로 가져온다. */
   function updateMapPlayhead(st) {
     if (!R.map || !R.mapPlayhead) return;
+    updateRecentWake(st);
     if (!st || !isFinite(st.lat) || !isFinite(st.lng)) {
       R.mapPlayhead.setOpacity(0);
       drawBoardLines();
@@ -2424,10 +2491,10 @@
     var hr = hd * Math.PI / 180;
     var hsx = Math.sin(hr), hsy = -Math.cos(hr);   // 헤딩 화면 단위벡터
     /* 보드 아이콘 — viewBox 88 을 56px 로 렌더(축척 56/88). 아웃라인은
-       노즈 y=−26·최대폭 x=±9.2 (SVG 단위). */
+       노즈 y=−29 (SVG 단위). */
     var SC = (56 / 88) * dpr;
-    var tx = bx + 26 * SC * hsx;                   // 바우 끝(노즈) 픽셀
-    var ty = by + 26 * SC * hsy;
+    var tx = bx + 29 * SC * hsx;                   // 바우 끝(노즈) 픽셀
+    var ty = by + 29 * SC * hsy;
     var L = Math.sqrt(w * w + h * h);              // 화면을 항상 가로지름
     var wr = R.windDir * Math.PI / 180;
     ctx.lineCap = 'round';
@@ -3485,8 +3552,8 @@
   function paintScrub() {
     var pct = (parseInt(R.scrub.value, 10) / 1000) * 100;
     R.scrub.style.background =
-      'linear-gradient(to right,#33A1FF 0%,#33A1FF ' + pct + '%,' +
-      'rgba(255,255,255,0.16) ' + pct + '%,rgba(255,255,255,0.16) 100%)';
+      'linear-gradient(to right,var(--rp-accent) 0%,var(--rp-accent) ' + pct + '%,' +
+      'transparent ' + pct + '%,transparent 100%)';
   }
 
   /* ============================================================
@@ -3540,14 +3607,12 @@
 
   function stop() {
     setPlaying(false);
-    seek(R.t0, true);
+    seek(R.t0, false);
   }
 
   function setSpeed(mult) {
     R.speed = mult;
-    Array.prototype.forEach.call(el('replay-speed').children, function (b) {
-      b.classList.toggle('is-active', parseFloat(b.getAttribute('data-s')) === mult);
-    });
+    el('replay-speed').value = String(mult);
     if (R.video && R.videoReady) {
       try { R.video.playbackRate = mult; } catch (e) {}
     }
@@ -3568,9 +3633,56 @@
     el('replay-prev-turn').onclick = function () { jumpManeuver(-1); };
     el('replay-next-turn').onclick = function () { jumpManeuver(1); };
 
-    el('replay-speed').onclick = function (e) {
-      var b = e.target.closest('button');
-      if (b) setSpeed(parseFloat(b.getAttribute('data-s')));
+    el('replay-speed').onchange = function () {
+      var mult = Number(this.value);
+      if (SPEED_STEPS.indexOf(mult) !== -1) setSpeed(mult);
+    };
+    el('replay-detail-toggle').onclick = function () {
+      var panel = el('replay-detail'), expanded = panel.hidden;
+      panel.hidden = !expanded;
+      this.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      el('replay-view').classList.toggle('replay--detail-open', expanded);
+      el('replay-timeline').classList.toggle('is-visible', expanded && !!R.trackTurnMarks);
+      relayout();
+      if (expanded) drawTimeline();
+    };
+
+    el('replay-mini-opt').onclick = function () {
+      var on = el('replay-view').classList.toggle('replay--graphs-open');
+      this.setAttribute('aria-pressed', String(on));
+      relayout();
+    };
+    var metricPicker = el('replay-focus-metric');
+    R.metricSlots.forEach(function (slot) {
+      if (slot.state !== 'data') return;
+      var o = document.createElement('option');
+      o.value = slot.def.key;
+      var unit = slot.def.unit === 'spd' ? (R.unit === 'kmh' ? ' km/h' : ' kt') : (slot.def.unit === 'deg' ? ' °' : ' bpm');
+      o.textContent = ({ sog:'속도', vmg:'VMG', twa:'풍향각', heel:'힐', pitch:'피치', hr:'심박' })[o.value] + ' ·' + unit;
+      metricPicker.appendChild(o);
+    });
+    metricPicker.onchange = function () {
+      R.trackMetric = this.value;
+      var comp = el('replay-ghost-label');
+      if (comp) comp.hidden = this.value !== 'sog';
+      rebuildTrack();
+      drawTrackCursor();
+    };
+    el('replay-focus-legend').onclick = function () {
+      R.speedLegendOpen = !R.speedLegendOpen;
+      this.setAttribute('aria-pressed', String(R.speedLegendOpen));
+      var legend = el('replay-speedlegend');
+      legend.hidden = !R.speedLegendOpen;
+      if (R.speedLegendOpen && global.RDMapV2) legend.innerHTML = global.RDMapV2.speedScale.legendHtml();
+      relayout();
+    };
+    el('replay-focus-turns').onclick = function () {
+      R.trackTurnMarks = !R.trackTurnMarks;
+      this.setAttribute('aria-pressed', String(R.trackTurnMarks));
+      el('replay-timeline').classList.toggle('is-visible', R.trackTurnMarks);
+      if (R.trackTurnMarks) drawTimeline();
+      rebuildTrack();
+      drawTrackCursor();
     };
 
     // 영상 업로드 — 여러 파일을 한꺼번에/따로 받는다 (다중 클립)
@@ -3837,8 +3949,8 @@
       mapGhostPlayhead: null, mapGhostTrack: [],
       mapFollow: true, mapUserMoved: false, mapLinked: true, _mapProg: false,
       mapTrackMode: false,    // F — 보드 추적(매 프레임 recenter) on/off
-      showWindAxis: true,     // 보드 바우 끝 풍향 축 선(검정) 표시
-      showLadder: true,       // 보드 바우 끝 ladder rung(빨강) 표시
+      showWindAxis: false,     // 보드 바우 끝 풍향 축 선(검정) 표시
+      showLadder: false,       // 보드 바우 끝 ladder rung(빨강) 표시
       sailSide: null,         // 동적 보드 아이콘 — 보간된 세일 좌우 부호
       layout: 'map', swap: false,
       /* 다중 영상 클립 (Danny 검토 2026-05-23 §B7·§C2) */
@@ -3901,8 +4013,8 @@
 
     // 재생 속도 버튼
     el('replay-speed').innerHTML = SPEED_STEPS.map(function (m) {
-      return '<button type="button" class="replay__spd' +
-        (m === 1 ? ' is-active' : '') + '" data-s="' + m + '">' + m + 'x</button>';
+      return '<option value="' + m + '"' + (m === 1 ? ' selected' : '') +
+        '>' + m + '×</option>';
     }).join('');
 
     buildChips();

@@ -54,7 +54,7 @@ ok('★★ 풍향이 안 풀려도 트랙·장비·바다·몸은 그린다 (ret
 
 console.log('\n[3] ★★ 원래 자리에서는 빠졌다');
 ok('★★ 코치 탭에 장비 선택기 없음', fnBody('renderCoach').indexOf('renderGearPicker(') < 0);
-ok('★★ 장비 선택기 호출은 컨디션 한 곳뿐', (code.match(/renderGearPicker\(/g) || []).length === 3,   /* 정의 + setup + refresh */
+ok('★★ 장비 선택기 호출은 컨디션 한 곳뿐', (code.match(/renderGearPicker\(/g) || []).length === 2,   /* 정의 + setup */
    String((code.match(/renderGearPicker\(/g) || []).length));
 ok('★★ Training load 에 웰니스 입력 없음', fnBody('renderTraining').indexOf('renderWellness(') < 0);
 ok('★ …대신 어디로 갔는지 알려 준다', /entered in the Condition '\s*\+\s*'tab/.test(code));
@@ -67,9 +67,10 @@ ok('★ Bin table · 회전 손실은 퍼포먼스로', /id="wind-analysis-host"
 
 console.log('\n[4] 옮긴 뒤에도 연결이 살아 있다');
 ok('★★ 장비를 바꾸면 컨디션 두 카드 + 코치를 다시 그린다',
-   /refreshGearViews\(\);/.test(fnBody('renderGearPicker'))
-   && /renderGearPicker\(gh\)/.test(fnBody('refreshGearViews')) && /renderSeaState\(sh\)/.test(fnBody('refreshGearViews'))
-   && /renderCoach\(CUR\.analysis, CUR\.vps, CUR\.whatIf\)/.test(fnBody('refreshGearViews')));
+   /applyConditions\(\);/.test(fnBody('renderGearPicker'))
+   && /renderGearPicker\(gh\)/.test(fnBody('renderConditionSetup'))
+   && /renderSeaState\(sh\)/.test(fnBody('renderConditionSetup'))
+   && /renderCoach\(analysis, vps, whatIf\)/.test(fnBody('show')));
 ok('★★ 해상 상태는 예전과 같은 자리(gear.surface)에 쓴다',
    /CUR\.sessionGear\.surface = o\.id; CUR\.gearDirty = true;/.test(fnBody('renderSeaState'))
    && /saveGear\(\{ surface: o\.id \}\)/.test(fnBody('renderSeaState')));
@@ -79,7 +80,7 @@ ok('★★ Bin table 접기는 그 호스트만 다시 그린다 (컨디션 탭 
    && !/BINTABLE_OPEN = (true|false); renderEnvironment/.test(code));
 ok('★ 트랙 차트는 속도 한 줄, 타임라인과 커서를 섞지 않는다',
    /channels: \['speed'\],\s*syncId: 'trim'/.test(fnBody('renderTrimChart')));
-ok('★ 실패는 삼키지 않는다', ['condition setup', 'trim chart', 'coach refresh', 'bin table', 'gain/loss', 'wind variation']
+ok('★ 실패는 삼키지 않는다', ['condition setup', 'trim chart', 'bin table', 'gain/loss', 'wind variation']
    .every(function (k) { return app.indexOf("[v2 §588] " + k) >= 0; }));
 
 console.log('\n[5] 몸 — 세션 날짜');

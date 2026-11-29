@@ -277,6 +277,11 @@
         gapSec:4,gapVersion:'p0-4sec',coverageVersion:'p0-midpoint'
       }
     }),listeners=[];
+    function nextWind(w){
+      return {
+        directionDeg:finite(w.directionDeg)?w.directionDeg:null,reference:w.reference||'unknown',source:w.source||'manual',sourceId:w.sourceId||null,confidence:w.confidence||null,revision:s.wind.revision+1
+      };
+    }
     function dispatch(a){
       if(a.expectedDataRevision!=null&&a.expectedDataRevision!==s.dataRevision)return false;
       var n=Object.assign({
@@ -295,6 +300,7 @@
         };
         if(n.fleet.openRiderIds.indexOf(t.id)<0)n.fleet.openRiderIds.push(t.id);
         if(!n.fleet.primaryRiderId)n.fleet.primaryRiderId=t.id;
+        if(a.wind)n.wind=nextWind(a.wind);
         n.dataRevision++
       }
       else if(a.type==='close'){
@@ -312,9 +318,7 @@
       }
       else if(a.type==='filters')n.filters=copy(a.filters||{
       });
-      else if(a.type==='wind')n.wind={
-        directionDeg:finite(a.directionDeg)?a.directionDeg:null,reference:a.reference||'unknown',source:a.source||'manual',sourceId:a.sourceId||null,confidence:a.confidence||null,revision:s.wind.revision+1
-      };
+      else if(a.type==='wind')n.wind=nextWind(a);
       else if(a.type==='inspection'){
         if (s.inspection.utcMs === (finite(a.utcMs)?a.utcMs:null) && s.inspection.riderId===(a.riderId||null)) return false;
         calc=false;
