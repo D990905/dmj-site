@@ -46,10 +46,14 @@ jobs:
           test ! -e _site/_team
           test -z "$(find _site -type f \( -iname '*.gpx*' -o -iname '*.csv' -o -iname '*.md' -o -iname '*.map' -o -name 'selftest-*' -o -name 'dashboard-state.json' -o -name 'dashboard-messages.json' -o -name 'work-status.json' -o -name 'team-live.html' \) -print -quit)"
           test -z "$(find _site -type d \( -name '_team' -o -name '_experts' -o -name 'orchestrator' -o -name 'sample' -o -name 'samples' -o -name 'fixture' -o -name 'fixtures' \) -print -quit)"
+      - name: Set up storefront staging Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Apply temporary Takoon storefront pause
         run: |
           python3 -m venv --system-site-packages /tmp/dmj-pages-venv
-          /tmp/dmj-pages-venv/bin/pip install --disable-pip-version-check lxml==5.4.0
+          /tmp/dmj-pages-venv/bin/pip install --disable-pip-version-check --only-binary=:all: lxml==6.0.2
           /tmp/dmj-pages-venv/bin/python scripts/stage-takoon-pause.py _site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
