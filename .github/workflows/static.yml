@@ -12,6 +12,7 @@ on:
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -62,11 +63,13 @@ jobs:
           path: '_site'
       - name: Wait for the Pages artifact to be visible
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           url="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?name=github-pages"
           for attempt in $(seq 1 12); do
-            if curl --fail --silent --show-error --max-time 10 -H 'Accept: application/vnd.github+json' "$url" |
+            if curl --fail --silent --show-error --max-time 10 -H 'Accept: application/vnd.github+json' -H "Authorization: Bearer $GH_TOKEN" "$url" |
               python3 -c 'import json, sys; sys.exit(0 if any(a["name"] == "github-pages" and not a["expired"] for a in json.load(sys.stdin)["artifacts"]) else 1)'; then
               exit 0
             fi
