@@ -65,16 +65,135 @@ for name in ('sitemap.xml',):
 def remove(node):
     if node.getparent() is not None:
         node.drop_tree()
+# Change recommendations only in the deployed copy. Keep the approved source
+# guides and product records intact so ending the pause restores their wording.
+guide_edits = {
+    "women/index.html": [
+        [
+            "PPC M2 4.0/4.5, Takoon V4 4.0이 light wind에서도 제어 가능한 forgiveness를 제공합니다.",
+            "예를 들어 PPC M2 4.0/4.5 등에서 체중과 바람에 맞는 크기를 고르세요."
+        ],
+        [
+            "작은 사이즈 (Takoon Cruise 4'8\" / Glide Midlength 5'2\")",
+            "체중과 라이딩 단계에 맞는 짧고 다루기 쉬운 보드"
+        ],
+        [
+            "Levitaz · PPC · Takoon · WIP — 네 가지 브랜드 라인업에서",
+            "Levitaz · PPC · WIP 장비 중"
+        ],
+        [
+            " + Takoon Cruise 4'8\" + ",
+            " + 체중에 맞는 입문 보드 + "
+        ],
+        [
+            " 또는 Takoon V4 4.0/4.5 추가",
+            ""
+        ],
+        [
+            "Glide Midlength 5'2\"로 보드 down-size.",
+            "기본 라이딩이 안정되면 더 작은 보드를 검토하세요."
+        ],
+        [
+            "wave 보드 (Takoon Prosurf) 또는 downwind 보드 (Ultra Glide) 전문 분야 추가.",
+            "웨이브나 다운윈드 등 원하는 종목에 맞춰 전용 보드를 검토하세요."
+        ]
+    ],
+    "junior/index.html": [
+        [
+            "<p class=\"faq-item__a\">아닙니다. wing 2.5-3.5m² · 짧은 mast (Levitaz 76cm) · 작은 board (Takoon Cruise 4'8\") 라인업이 있어 <strong>25-55kg 체중 범위</strong>까지 cover합니다. 정확한 사이즈는 1:1 컨설팅에서 자녀 체중·신장 기준으로 산출</p>",
+            "<p class=\"faq-item__a\">그렇지 않습니다. 체중과 키에 맞춰 작은 윙, 짧은 마스트, 안정적인 보드를 고르는 게 중요합니다. 정확한 사이즈는 자녀의 체중·신장과 강습 환경을 기준으로 상담해 주세요.</p>"
+        ],
+        [
+            " (PPC M2 small / Takoon V4 small)",
+            ""
+        ],
+        [
+            "Board Takoon Cruise 4'8\"",
+            "체중과 숙련도에 맞는 입문 보드"
+        ]
+    ],
+    "family/index.html": [
+        [
+            "Takoon Glide 5'6\"",
+            "체중과 숙련도에 맞는 프리라이드 보드"
+        ],
+        [
+            "Takoon Cruise 5'2\"",
+            "안정적인 입문 보드"
+        ],
+        [
+            "Takoon V4 3.5 / 4.0",
+            "체중과 풍속에 맞는 소형 윙"
+        ],
+        [
+            "Takoon Cruise 5'0\"",
+            "체중에 맞는 입문 보드"
+        ],
+        [
+            "Takoon Glide Midlength 5'6\"",
+            "안정적인 미드렝스 보드"
+        ],
+        [
+            "Takoon Glide 5'4\"",
+            "숙련도에 맞는 프리라이드 보드"
+        ],
+        [
+            "Takoon V4 3.0 / 3.5",
+            "체중과 풍속에 맞는 소형 윙"
+        ],
+        [
+            "Takoon Cruise 4'8\"",
+            "체중에 맞는 입문 보드"
+        ]
+    ],
+    "genre/board.html": [
+        [
+            "단무지 윙포일 보드 라인업 — Takoon Cruise·Slide·Glide·Ultra Glide·Prosurf + Levitaz Boom FS 63/83/95. 9 SKU 입문~선수 sinker 한 페이지.",
+            "단무지 윙포일 보드 안내 — 현재 공개 중인 Levitaz BOOM Free Series와 보드 선택 가이드"
+        ],
+        [
+            "단무지 보드 라인업 — Takoon 6 보드 + Levitaz Boom FS 3 sinker",
+            "단무지 윙포일 보드 안내"
+        ],
+        [
+            "<p class=\"section-head__lead\">Cruise (입문 5'6~6'0 · 75-125L) → Slide (parawing·일반 wing cross) → Glide Midlength (Wing/DW/SUP hybrid) → Glide (중급-상급 freeride 표준). 한 보드로 학습 곡선 절반</p>",
+            "<p class=\"section-head__lead\">입문용은 안정성과 부피, 다목적 보드는 주로 타는 환경과 운반 편의성을 기준으로 비교하세요.</p>"
+        ]
+    ]
+}
 card_classes={'product-card','sku-card','best-for','brand-card','item-card','reco-card','cross-sell-card'}
 for p in root.rglob('*.html'):
     rel=p.relative_to(root).as_posix()
     if rel.startswith(('admin/','riding-dashboard/','riding-dashboard-v2/')):
         continue
     source=p.read_text(errors='strict')
-    if not re.search(r'takoon|타쿤|tkn-',source,re.I):
+    if rel != '404.html' and not re.search(r'takoon|타쿤|tkn-',source,re.I):
         continue
+    if rel=='404.html':
+        source=source.replace('네 가지 브랜드 둘러보기','장비 둘러보기')
+    for before, after in guide_edits.get(rel, []):
+        assert before in source, (rel, before)
+        source = source.replace(before, after)
     doc=html.document_fromstring(source,parser=html.HTMLParser(encoding='utf-8'))
-    modified=False
+    modified=rel in guide_edits
+    if rel in ('women/index.html','junior/index.html'):
+        cards=doc.xpath('//article[contains(concat(" ",normalize-space(@class)," ")," gear-card ")]')
+        paused=[card for card in cards if brand.search(card.text_content())]
+        assert len(paused)==2, rel
+        for card in paused:
+            remove(card)
+    if rel=='catalog.html':
+        for section in doc.xpath('//*[@data-catalog-brand="takoon"]'):
+            remove(section)
+            modified=True
+    if rel=='404.html':
+        from urllib.parse import urlsplit
+        for el in doc.xpath('//*[@href or @src]'):
+            for attr in ('href','src'):
+                value=el.get(attr,'')
+                if value and not value.startswith(('/', '#', '?')) and not urlsplit(value).scheme:
+                    el.set(attr,'/'+value)
+                    modified=True
     for el in list(doc.xpath('//*[@href or @data-brand or @data-brand-filter or @data-product or @data-product-id or @value]')):
         if el.getroottree().getroot() is not doc:
             continue
@@ -106,6 +225,16 @@ for p in root.rglob('*.html'):
             modified=True
     if modified:
         p.write_bytes(html.tostring(doc,encoding='UTF-8',method='html',doctype='<!DOCTYPE html>'))
+for rel in ('women/index.html','junior/index.html','family/index.html'):
+    guide=html.parse(str(root/rel))
+    for el in guide.xpath('//article[contains(@class,"gear-card")] | //p | //li'):
+        assert not re.search(r'\b(?:Takoon|Cruise|Glide Midlength|Ultra Glide|Prosurf)\b|타쿤',el.text_content(),re.I), (rel,el.text_content().strip())
+    assert any('PPC' in a.text_content() for a in guide.xpath('//a')), rel
+catalog=html.parse(str(root/'catalog.html'))
+assert not catalog.xpath('//*[@data-catalog-brand="takoon"]')
+recovery=html.parse(str(root/'404.html'))
+for recovery_url in ('/','/catalog.html','/inquiry.html'):
+    assert recovery_url in recovery.xpath('//@href'), recovery_url
 assert not (root/'takoon.html').exists()
 assert not (root/'takoon-2027-boards.html').exists()
 assert not list((root/'products/takoon').glob('*.html'))
