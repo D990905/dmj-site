@@ -1062,60 +1062,42 @@
       "image": "assets/images/products/official-details/954e68ba83eac8.png",
       "description": "UPE Project 85 프레임을 사용하는 윙으로, 본사는 프리라이드와 웨이브에서 가벼운 무게와 강성을 강조합니다.",
       "options": [
-        "2.5 / Orange / 직물 핸들 (기본)",
-        "2.5 / Orange / 싱글 붐 950mm",
-        "2.5 / Orange / 투바 카본 핸들 (앞·뒤)",
-        "2.5 / White / 직물 핸들 (기본)",
-        "2.5 / White / 싱글 붐 950mm",
-        "2.5 / White / 투바 카본 핸들 (앞·뒤)",
-        "3.0 / Orange / 직물 핸들 (기본)",
-        "3.0 / Orange / 싱글 붐 950mm",
-        "3.0 / Orange / 투바 카본 핸들 (앞·뒤)",
-        "3.0 / White / 직물 핸들 (기본)",
-        "3.0 / White / 싱글 붐 950mm",
-        "3.0 / White / 투바 카본 핸들 (앞·뒤)",
-        "3.5 / Orange / 직물 핸들 (기본)",
-        "3.5 / Orange / 싱글 붐 950mm",
-        "3.5 / Orange / 투바 카본 핸들 (앞·뒤)",
-        "3.5 / White / 직물 핸들 (기본)",
-        "3.5 / White / 싱글 붐 950mm",
-        "3.5 / White / 투바 카본 핸들 (앞·뒤)",
-        "4.0 / Orange / 직물 핸들 (기본)",
-        "4.0 / Orange / 싱글 붐 950mm",
-        "4.0 / Orange / 투바 카본 핸들 (앞·뒤)",
-        "4.0 / White / 직물 핸들 (기본)",
-        "4.0 / White / 싱글 붐 950mm",
-        "4.0 / White / 투바 카본 핸들 (앞·뒤)",
-        "4.5 / Orange / 직물 핸들 (기본)",
-        "4.5 / Orange / 싱글 붐 950mm",
-        "4.5 / Orange / 투바 카본 핸들 (앞·뒤)",
-        "4.5 / White / 직물 핸들 (기본)",
-        "4.5 / White / 싱글 붐 950mm",
-        "4.5 / White / 투바 카본 핸들 (앞·뒤)",
-        "5.0 / Orange / 직물 핸들 (기본)",
-        "5.0 / Orange / 싱글 붐 950mm",
-        "5.0 / Orange / 투바 카본 핸들 (앞·뒤)",
-        "5.0 / White / 직물 핸들 (기본)",
-        "5.0 / White / 싱글 붐 950mm",
-        "5.0 / White / 투바 카본 핸들 (앞·뒤)",
-        "5.5 / Orange / 직물 핸들 (기본)",
-        "5.5 / Orange / 싱글 붐 1010mm",
-        "5.5 / Orange / 투바 카본 핸들 (앞·뒤)",
-        "5.5 / White / 직물 핸들 (기본)",
-        "5.5 / White / 싱글 붐 1010mm",
-        "5.5 / White / 투바 카본 핸들 (앞·뒤)",
-        "6.0 / Orange / 직물 핸들 (기본)",
-        "6.0 / Orange / 싱글 붐 1010mm",
-        "6.0 / Orange / 투바 카본 핸들 (앞·뒤)",
-        "6.0 / White / 직물 핸들 (기본)",
-        "6.0 / White / 싱글 붐 1010mm",
-        "6.0 / White / 투바 카본 핸들 (앞·뒤)",
-        "6.5 / Orange / 직물 핸들 (기본)",
-        "6.5 / Orange / 싱글 붐 1010mm",
-        "6.5 / Orange / 투바 카본 핸들 (앞·뒤)",
-        "6.5 / White / 직물 핸들 (기본)",
-        "6.5 / White / 싱글 붐 1010mm",
-        "6.5 / White / 투바 카본 핸들 (앞·뒤)"
+        "2.5 / Orange / 본체만 (핸들 없음)",
+        "2.5 / Orange / 풀카본 싱글붐 950mm",
+        "2.5 / White / 본체만 (핸들 없음)",
+        "2.5 / White / 풀카본 싱글붐 950mm",
+        "3.0 / Orange / 본체만 (핸들 없음)",
+        "3.0 / Orange / 풀카본 싱글붐 950mm",
+        "3.0 / White / 본체만 (핸들 없음)",
+        "3.0 / White / 풀카본 싱글붐 950mm",
+        "3.5 / Orange / 본체만 (핸들 없음)",
+        "3.5 / Orange / 풀카본 싱글붐 950mm",
+        "3.5 / White / 본체만 (핸들 없음)",
+        "3.5 / White / 풀카본 싱글붐 950mm",
+        "4.0 / Orange / 본체만 (핸들 없음)",
+        "4.0 / Orange / 풀카본 싱글붐 950mm",
+        "4.0 / White / 본체만 (핸들 없음)",
+        "4.0 / White / 풀카본 싱글붐 950mm",
+        "4.5 / Orange / 본체만 (핸들 없음)",
+        "4.5 / Orange / 풀카본 싱글붐 950mm",
+        "4.5 / White / 본체만 (핸들 없음)",
+        "4.5 / White / 풀카본 싱글붐 950mm",
+        "5.0 / Orange / 본체만 (핸들 없음)",
+        "5.0 / Orange / 풀카본 싱글붐 950mm",
+        "5.0 / White / 본체만 (핸들 없음)",
+        "5.0 / White / 풀카본 싱글붐 950mm",
+        "5.5 / Orange / 본체만 (핸들 없음)",
+        "5.5 / Orange / 풀카본 싱글붐 1010mm",
+        "5.5 / White / 본체만 (핸들 없음)",
+        "5.5 / White / 풀카본 싱글붐 1010mm",
+        "6.0 / Orange / 본체만 (핸들 없음)",
+        "6.0 / Orange / 풀카본 싱글붐 1010mm",
+        "6.0 / White / 본체만 (핸들 없음)",
+        "6.0 / White / 풀카본 싱글붐 1010mm",
+        "6.5 / Orange / 본체만 (핸들 없음)",
+        "6.5 / Orange / 풀카본 싱글붐 1010mm",
+        "6.5 / White / 본체만 (핸들 없음)",
+        "6.5 / White / 풀카본 싱글붐 1010mm"
       ],
       "price": 1210000,
       "availability": "inquiry",
@@ -1132,8 +1114,8 @@
       ],
       "headline": "가벼운 조작감을 추구하는 프리라이드·웨이브",
       "notes": [
-        "핸들·붐·리시 구성 별도 확인",
-        "V4와 무게·소재·구성을 비교"
+        "본체는 핸들 미포함 · 풀카본 싱글붐만 별도 구매 옵션",
+        "리시 별도"
       ],
       "purposes": [
         "freeride",
@@ -1330,7 +1312,7 @@
       },
       "retailVariants": [
         {
-          "option": "2.5 / Orange / 직물 핸들 (기본)",
+          "option": "2.5 / Orange / 본체만 (핸들 없음)",
           "priceKRW": 1210000,
           "sku": "TKWV4P25C8",
           "estimated": false,
@@ -1338,7 +1320,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "2.5 / Orange / 싱글 붐 950mm",
+          "option": "2.5 / Orange / 풀카본 싱글붐 950mm",
           "priceKRW": 1440000,
           "sku": "TKWV4P25C8",
           "estimated": false,
@@ -1346,15 +1328,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "2.5 / Orange / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1390000,
-          "sku": "TKWV4P25C8",
-          "estimated": false,
-          "baseOption": "2.5 / Orange",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "2.5 / White / 직물 핸들 (기본)",
+          "option": "2.5 / White / 본체만 (핸들 없음)",
           "priceKRW": 1210000,
           "sku": "TKWV4P25C0",
           "estimated": false,
@@ -1362,7 +1336,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "2.5 / White / 싱글 붐 950mm",
+          "option": "2.5 / White / 풀카본 싱글붐 950mm",
           "priceKRW": 1440000,
           "sku": "TKWV4P25C0",
           "estimated": false,
@@ -1370,15 +1344,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "2.5 / White / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1390000,
-          "sku": "TKWV4P25C0",
-          "estimated": false,
-          "baseOption": "2.5 / White",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "3.0 / Orange / 직물 핸들 (기본)",
+          "option": "3.0 / Orange / 본체만 (핸들 없음)",
           "priceKRW": 1250000,
           "sku": "TKWV4P30C8",
           "estimated": false,
@@ -1386,7 +1352,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "3.0 / Orange / 싱글 붐 950mm",
+          "option": "3.0 / Orange / 풀카본 싱글붐 950mm",
           "priceKRW": 1480000,
           "sku": "TKWV4P30C8",
           "estimated": false,
@@ -1394,15 +1360,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "3.0 / Orange / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1430000,
-          "sku": "TKWV4P30C8",
-          "estimated": false,
-          "baseOption": "3.0 / Orange",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "3.0 / White / 직물 핸들 (기본)",
+          "option": "3.0 / White / 본체만 (핸들 없음)",
           "priceKRW": 1250000,
           "sku": "TKWV4P30C0",
           "estimated": false,
@@ -1410,7 +1368,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "3.0 / White / 싱글 붐 950mm",
+          "option": "3.0 / White / 풀카본 싱글붐 950mm",
           "priceKRW": 1480000,
           "sku": "TKWV4P30C0",
           "estimated": false,
@@ -1418,15 +1376,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "3.0 / White / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1430000,
-          "sku": "TKWV4P30C0",
-          "estimated": false,
-          "baseOption": "3.0 / White",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "3.5 / Orange / 직물 핸들 (기본)",
+          "option": "3.5 / Orange / 본체만 (핸들 없음)",
           "priceKRW": 1300000,
           "sku": "TKWV4P35C8",
           "estimated": false,
@@ -1434,7 +1384,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "3.5 / Orange / 싱글 붐 950mm",
+          "option": "3.5 / Orange / 풀카본 싱글붐 950mm",
           "priceKRW": 1530000,
           "sku": "TKWV4P35C8",
           "estimated": false,
@@ -1442,15 +1392,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "3.5 / Orange / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1480000,
-          "sku": "TKWV4P35C8",
-          "estimated": false,
-          "baseOption": "3.5 / Orange",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "3.5 / White / 직물 핸들 (기본)",
+          "option": "3.5 / White / 본체만 (핸들 없음)",
           "priceKRW": 1300000,
           "sku": "TKWV4P35C0",
           "estimated": false,
@@ -1458,7 +1400,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "3.5 / White / 싱글 붐 950mm",
+          "option": "3.5 / White / 풀카본 싱글붐 950mm",
           "priceKRW": 1530000,
           "sku": "TKWV4P35C0",
           "estimated": false,
@@ -1466,15 +1408,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "3.5 / White / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1480000,
-          "sku": "TKWV4P35C0",
-          "estimated": false,
-          "baseOption": "3.5 / White",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "4.0 / Orange / 직물 핸들 (기본)",
+          "option": "4.0 / Orange / 본체만 (핸들 없음)",
           "priceKRW": 1340000,
           "sku": "TKWV4P40C8",
           "estimated": false,
@@ -1482,7 +1416,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "4.0 / Orange / 싱글 붐 950mm",
+          "option": "4.0 / Orange / 풀카본 싱글붐 950mm",
           "priceKRW": 1570000,
           "sku": "TKWV4P40C8",
           "estimated": false,
@@ -1490,15 +1424,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "4.0 / Orange / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1520000,
-          "sku": "TKWV4P40C8",
-          "estimated": false,
-          "baseOption": "4.0 / Orange",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "4.0 / White / 직물 핸들 (기본)",
+          "option": "4.0 / White / 본체만 (핸들 없음)",
           "priceKRW": 1340000,
           "sku": "TKWV4P40C0",
           "estimated": false,
@@ -1506,7 +1432,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "4.0 / White / 싱글 붐 950mm",
+          "option": "4.0 / White / 풀카본 싱글붐 950mm",
           "priceKRW": 1570000,
           "sku": "TKWV4P40C0",
           "estimated": false,
@@ -1514,15 +1440,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "4.0 / White / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1520000,
-          "sku": "TKWV4P40C0",
-          "estimated": false,
-          "baseOption": "4.0 / White",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "4.5 / Orange / 직물 핸들 (기본)",
+          "option": "4.5 / Orange / 본체만 (핸들 없음)",
           "priceKRW": 1380000,
           "sku": "TKWV4P45C8",
           "estimated": false,
@@ -1530,7 +1448,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "4.5 / Orange / 싱글 붐 950mm",
+          "option": "4.5 / Orange / 풀카본 싱글붐 950mm",
           "priceKRW": 1610000,
           "sku": "TKWV4P45C8",
           "estimated": false,
@@ -1538,15 +1456,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "4.5 / Orange / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1560000,
-          "sku": "TKWV4P45C8",
-          "estimated": false,
-          "baseOption": "4.5 / Orange",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "4.5 / White / 직물 핸들 (기본)",
+          "option": "4.5 / White / 본체만 (핸들 없음)",
           "priceKRW": 1380000,
           "sku": "TKWV4P45C0",
           "estimated": false,
@@ -1554,7 +1464,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "4.5 / White / 싱글 붐 950mm",
+          "option": "4.5 / White / 풀카본 싱글붐 950mm",
           "priceKRW": 1610000,
           "sku": "TKWV4P45C0",
           "estimated": false,
@@ -1562,15 +1472,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "4.5 / White / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1560000,
-          "sku": "TKWV4P45C0",
-          "estimated": false,
-          "baseOption": "4.5 / White",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "5.0 / Orange / 직물 핸들 (기본)",
+          "option": "5.0 / Orange / 본체만 (핸들 없음)",
           "priceKRW": 1440000,
           "sku": "TKWV4P50C8",
           "estimated": false,
@@ -1578,7 +1480,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "5.0 / Orange / 싱글 붐 950mm",
+          "option": "5.0 / Orange / 풀카본 싱글붐 950mm",
           "priceKRW": 1670000,
           "sku": "TKWV4P50C8",
           "estimated": false,
@@ -1586,15 +1488,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "5.0 / Orange / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1620000,
-          "sku": "TKWV4P50C8",
-          "estimated": false,
-          "baseOption": "5.0 / Orange",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "5.0 / White / 직물 핸들 (기본)",
+          "option": "5.0 / White / 본체만 (핸들 없음)",
           "priceKRW": 1440000,
           "sku": "TKWV4P50C0",
           "estimated": false,
@@ -1602,7 +1496,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "5.0 / White / 싱글 붐 950mm",
+          "option": "5.0 / White / 풀카본 싱글붐 950mm",
           "priceKRW": 1670000,
           "sku": "TKWV4P50C0",
           "estimated": false,
@@ -1610,15 +1504,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "5.0 / White / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1620000,
-          "sku": "TKWV4P50C0",
-          "estimated": false,
-          "baseOption": "5.0 / White",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "5.5 / Orange / 직물 핸들 (기본)",
+          "option": "5.5 / Orange / 본체만 (핸들 없음)",
           "priceKRW": 1500000,
           "sku": "TKWV4P55C8",
           "estimated": false,
@@ -1626,7 +1512,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "5.5 / Orange / 싱글 붐 1010mm",
+          "option": "5.5 / Orange / 풀카본 싱글붐 1010mm",
           "priceKRW": 1730000,
           "sku": "TKWV4P55C8",
           "estimated": false,
@@ -1634,15 +1520,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "5.5 / Orange / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1680000,
-          "sku": "TKWV4P55C8",
-          "estimated": false,
-          "baseOption": "5.5 / Orange",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "5.5 / White / 직물 핸들 (기본)",
+          "option": "5.5 / White / 본체만 (핸들 없음)",
           "priceKRW": 1500000,
           "sku": "TKWV4P55C0",
           "estimated": false,
@@ -1650,7 +1528,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "5.5 / White / 싱글 붐 1010mm",
+          "option": "5.5 / White / 풀카본 싱글붐 1010mm",
           "priceKRW": 1730000,
           "sku": "TKWV4P55C0",
           "estimated": false,
@@ -1658,15 +1536,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "5.5 / White / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1680000,
-          "sku": "TKWV4P55C0",
-          "estimated": false,
-          "baseOption": "5.5 / White",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "6.0 / Orange / 직물 핸들 (기본)",
+          "option": "6.0 / Orange / 본체만 (핸들 없음)",
           "priceKRW": 1550000,
           "sku": "TKWV4P60C8",
           "estimated": false,
@@ -1674,7 +1544,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "6.0 / Orange / 싱글 붐 1010mm",
+          "option": "6.0 / Orange / 풀카본 싱글붐 1010mm",
           "priceKRW": 1780000,
           "sku": "TKWV4P60C8",
           "estimated": false,
@@ -1682,15 +1552,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "6.0 / Orange / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1730000,
-          "sku": "TKWV4P60C8",
-          "estimated": false,
-          "baseOption": "6.0 / Orange",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "6.0 / White / 직물 핸들 (기본)",
+          "option": "6.0 / White / 본체만 (핸들 없음)",
           "priceKRW": 1550000,
           "sku": "TKWV4P60C0",
           "estimated": false,
@@ -1698,7 +1560,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "6.0 / White / 싱글 붐 1010mm",
+          "option": "6.0 / White / 풀카본 싱글붐 1010mm",
           "priceKRW": 1780000,
           "sku": "TKWV4P60C0",
           "estimated": false,
@@ -1706,15 +1568,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "6.0 / White / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1730000,
-          "sku": "TKWV4P60C0",
-          "estimated": false,
-          "baseOption": "6.0 / White",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "6.5 / Orange / 직물 핸들 (기본)",
+          "option": "6.5 / Orange / 본체만 (핸들 없음)",
           "priceKRW": 1610000,
           "sku": "TKWV4P65C8",
           "estimated": false,
@@ -1722,7 +1576,7 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "6.5 / Orange / 싱글 붐 1010mm",
+          "option": "6.5 / Orange / 풀카본 싱글붐 1010mm",
           "priceKRW": 1840000,
           "sku": "TKWV4P65C8",
           "estimated": false,
@@ -1730,15 +1584,7 @@
           "handleAdditionalKRW": 226000
         },
         {
-          "option": "6.5 / Orange / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1790000,
-          "sku": "TKWV4P65C8",
-          "estimated": false,
-          "baseOption": "6.5 / Orange",
-          "handleAdditionalKRW": 183000
-        },
-        {
-          "option": "6.5 / White / 직물 핸들 (기본)",
+          "option": "6.5 / White / 본체만 (핸들 없음)",
           "priceKRW": 1610000,
           "sku": "TKWV4P65C0",
           "estimated": false,
@@ -1746,20 +1592,12 @@
           "handleAdditionalKRW": 0
         },
         {
-          "option": "6.5 / White / 싱글 붐 1010mm",
+          "option": "6.5 / White / 풀카본 싱글붐 1010mm",
           "priceKRW": 1840000,
           "sku": "TKWV4P65C0",
           "estimated": false,
           "baseOption": "6.5 / White",
           "handleAdditionalKRW": 226000
-        },
-        {
-          "option": "6.5 / White / 투바 카본 핸들 (앞·뒤)",
-          "priceKRW": 1790000,
-          "sku": "TKWV4P65C0",
-          "estimated": false,
-          "baseOption": "6.5 / White",
-          "handleAdditionalKRW": 183000
         },
         {
           "option": "2.5 / Orange",
@@ -1918,8 +1756,7 @@
         "vat": 0.1,
         "discount": 0.1,
         "boomEUR": 120,
-        "dualHandleEUR": 95,
-        "textileIncludedByDMJ": true,
+        "textileIncludedByDMJ": false,
         "reviewedAt": "2026-09-29"
       }
     },

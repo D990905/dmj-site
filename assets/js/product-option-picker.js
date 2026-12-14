@@ -29,7 +29,10 @@
   host.querySelectorAll('[data-edition]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.edition===edition)));
   for(let i=0;i<count;i++){
    const eligible=candidates(i),values=[...new Set(eligible.map(r=>r.parts[i]))];
-   if(!values.includes(chosen[i]))chosen[i]=takoonWing&&i===count-1&&values.includes('직물 핸들 (기본)')?'직물 핸들 (기본)':'';
+   if(!values.includes(chosen[i])){
+    const standard=id==='takoon-v4-pro'?'본체만 (핸들 없음)':'직물 핸들 (기본)';
+    chosen[i]=takoonWing&&i===count-1&&values.includes(standard)?standard:'';
+   }
 
    groups[i].replaceChildren();
    const select=document.createElement('select');select.className='option-select';select.setAttribute('aria-label',labels[i]||'구성');
