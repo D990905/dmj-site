@@ -3998,6 +3998,7 @@
     },
     {
       "id": "ppc-drift",
+      "publicHidden": true,
       "brand": "ppc",
       "name": "Drift Wing",
       "category": "wing",

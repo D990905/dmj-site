@@ -4,7 +4,7 @@
  const summary=document.querySelector('#recommend-summary'),results=document.querySelector('#recommend-results');
  const params=new URLSearchParams(location.search),initial=DMJRecommend.normalize(Object.fromEntries(params));
  for(const [k,v] of Object.entries(initial))if(form.elements[k])form.elements[k].value=v;
- let products;try{const r=await fetch('data/commerce.json',{cache:'no-cache'});if(!r.ok)throw Error();products=(await r.json()).products}catch(e){summary.textContent='추천 목록을 불러오지 못했습니다 새로고침해 주세요';return}
+ let products;try{const r=await fetch('data/commerce.json',{cache:'no-cache'});if(!r.ok)throw Error();products=((await r.json()).products||[]).filter(p=>!p.publicHidden)}catch(e){summary.textContent='추천 목록을 불러오지 못했습니다 새로고침해 주세요';return}
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
  const money=n=>'₩'+Number(n).toLocaleString('ko-KR');
  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

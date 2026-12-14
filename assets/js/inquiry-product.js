@@ -22,6 +22,7 @@
       item.name,
       item.option,
       item.price ? "₩" + Number(item.price).toLocaleString("ko-KR") : null,
+      item.freeShipping ? "이번 주 중고 핫딜 · 배송비 무료" : null,
       item.promotion ? item.promotion.title+" · "+item.promotion.deadlineLabel+" · "+item.promotion.allocationLabel+" · "+item.promotion.deliveryLabel+" · "+item.promotion.confirmationLabel : null,
     ]
       .filter(Boolean)
@@ -67,11 +68,12 @@
           name: item.title,
           option: item.size || "",
           price: item.price_krw,
+          freeShipping: window.DMJWeeklyDeal?.eligible(item) === true,
         });
       } else if (product && size) {
         const r = await fetch("data/commerce.json");
         if (!r.ok) throw Error();
-        const item = (await r.json()).products?.find((p) => p.id === product),
+        const item = (await r.json()).products?.find((p) => p.id === product && !p.publicHidden),
           variant = item?.retailVariants?.find((v) => v.option === size);
         if (variant || item?.options?.includes(size))
           display({
