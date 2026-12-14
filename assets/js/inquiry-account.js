@@ -37,7 +37,9 @@ button.addEventListener('click',async()=>{
  if(contactOwner&&contactOwner!==auth.data.user.id){prefillContact();throw Error('계정이 변경되었습니다. 상담 연락처를 다시 확인해 주세요.')}
  const owner=auth.data.user.id,e=form.elements;
  const chosen=window.DMJInquiryProduct,reference=chosen?.catalogProduct?DMJCommerce.inquiryReference(chosen.catalogProduct,e.size.value):chosen?'상품: '+String(chosen.name).slice(0,160):'';
- const note=[reference,e.note.value].filter(Boolean).join('\n');if(note.length>600)throw Error('상품·행사 안내를 포함해 600자 이내로 접수할 수 있습니다. 요청 내용을 '+Math.max(1,599-reference.length)+'자 이내로 줄여 주세요.');
+ const freeShipping=chosen?.outlet&&await window.DMJRecheckWeeklyShipping?.()&&window.DMJWeeklyDeal?.weekly(Date.now());
+ const context=[reference,freeShipping?'이번 주 중고 핫딜 · 배송비 무료':''].filter(Boolean).join('\n');
+ const note=[context,e.note.value].filter(Boolean).join('\n');if(note.length>600)throw Error('상품·행사 안내를 포함해 600자 이내로 접수할 수 있습니다. 요청 내용을 '+Math.max(1,599-context.length)+'자 이내로 줄여 주세요.');
  const payload={p_contact_consent:'inquiry-contact-2026-10-16',p_callback_name:e.callback_name.value.trim(),p_callback_phone:e.callback_phone.value.trim(),p_product:e.product.value,p_size:e.size.value,p_experience:e.experience.value,p_setup:e.setup.value,p_note:note,p_consent:'inquiry-2026-09-24'};
  let source={};if(document.getElementById('source-consent')?.checked){try{const stored=JSON.parse(sessionStorage.getItem('dmj_campaign_v1')||'{}');source={p_campaign:String(stored.utm_campaign||'').slice(0,80),p_channel:String(stored.utm_source||'').slice(0,80),p_source_consent:'attribution-2026-09-24'}}catch(e){}}Object.assign(payload,{p_campaign:'',p_channel:'',p_source_consent:''},source);
  const serial=JSON.stringify({owner,...payload});if(serial!==lastPayload){requestId=crypto.randomUUID();lastPayload=serial}

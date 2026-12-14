@@ -4,11 +4,10 @@
   if (!form) return;
   const params = new URLSearchParams(location.search),
     e = form.elements;
-  let selected = null;
+  let verification, expiryTimer;
   const summary = document.getElementById("selected-product"),
     questions = document.getElementById("recommendation-fields");
   function display(item) {
-    selected = item;
     window.DMJInquiryProduct = item;
     if (![...e.product.options].some((o) => o.value === item.id))
       e.product.add(new Option(item.name, item.id));
@@ -18,6 +17,11 @@
     e.setup.value = "";
     summary.hidden = false;
     questions.hidden = true;
+    renderSummary(item);
+    if(item.catalogProduct){const reference=DMJCommerce.inquiryReference(item.catalogProduct,item.option);e.note.maxLength=Math.max(1,600-reference.length-1);}
+    form.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function renderSummary(item) {
     document.getElementById("selected-product-text").textContent = [
       item.name,
       item.option,
@@ -27,9 +31,43 @@
     ]
       .filter(Boolean)
       .join(" · ");
-    if(item.catalogProduct){const reference=DMJCommerce.inquiryReference(item.catalogProduct,item.option);e.note.maxLength=Math.max(1,600-reference.length-1);}
-    form.dispatchEvent(new Event("input", { bubbles: true }));
   }
+  async function lookupOutlet(id) {
+    await DMJAuth._ensureClient();
+    const r = await DMJAuth._supabase().rpc("outlet_catalog");
+    if (r.error) throw Error();
+    return r.data?.find(i=>i.id===id);
+  }
+  function shipping(row) {
+    const item=window.DMJInquiryProduct, deal=window.DMJWeeklyDeal;
+    if(!item?.outlet)return false;
+    clearTimeout(expiryTimer);
+    item.freeShipping=deal?.eligible(row)===true;
+    if(item.freeShipping){
+      const until=Math.min(deal.end,row.promo_end?Date.parse(row.promo_end):Infinity);
+      expiryTimer=setTimeout(()=>shipping(null),Math.max(0,until-Date.now()));
+    }
+    renderSummary(item);
+    form.dispatchEvent(new Event("input",{bubbles:true}));
+    return item.freeShipping;
+  }
+  window.DMJRecheckWeeklyShipping = async () => {
+    const item=window.DMJInquiryProduct, deal=window.DMJWeeklyDeal;
+    if(!item?.outlet)return false;
+    if(!deal?.weekly(Date.now()))return shipping(null);
+    if(!verification)verification=(async()=>{
+      let timeout;
+      try{
+        const row=await Promise.race([lookupOutlet(item.id),new Promise(resolve=>{timeout=setTimeout(resolve,4500);})]);
+        return shipping(row);
+      }catch(_){return shipping(null);}
+      finally{clearTimeout(timeout);verification=null;}
+    })();
+    return verification;
+  };
+  window.addEventListener("focus",window.DMJRecheckWeeklyShipping);
+  window.addEventListener("pageshow",e=>{if(e.persisted)window.DMJRecheckWeeklyShipping();});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)window.DMJRecheckWeeklyShipping();});
   const legacy = params.get("note") || "",
     legacyId = legacy.match(/상품번호\s+([0-9a-f-]{36})$/i),
     outlet =
@@ -54,22 +92,17 @@
         safe.searchParams.set("outlet", outlet);
         history.replaceState(null, "", safe);
         if (legacyId) e.note.value = "";
-        await DMJAuth._ensureClient();
-        const r = await DMJAuth._supabase().rpc("outlet_catalog");
-        if (r.error) throw Error();
-        const item = r.data?.find(
-          (i) =>
-            i.id === outlet &&
-            (!i.sale_status || i.sale_status === "available"),
-        );
-        if (!item) throw Error();
+        const item=await lookupOutlet(outlet);
+        if (!item || (item.sale_status && item.sale_status!=="available")) throw Error();
         display({
           id: item.id,
           name: item.title,
           option: item.size || "",
           price: item.price_krw,
+          outlet: true,
           freeShipping: window.DMJWeeklyDeal?.eligible(item) === true,
         });
+        shipping(item);
       } else if (product && size) {
         const r = await fetch("data/commerce.json");
         if (!r.ok) throw Error();

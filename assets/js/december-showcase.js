@@ -14,7 +14,39 @@ const notes = {
 };
 const text = (tag, cls, str) => { const e=document.createElement(tag); if(cls)e.className=cls; if(str)e.textContent=str; return e; };
 const link = (str,href,cls) => { const a=text('a',cls,str); a.href=href; return a; };
-let opener=null, busy=false, goingNext=false;
+let opener=null, busy=false, goingNext=false, checking=false, timer, poll, activeKey='';
+const keyFor=items=>JSON.stringify(items.map(i=>[i.id,i.title,i.price_krw,i.original_price_krw,i.media]));
+function endDeals(){if(hot.open){hot.querySelector('[data-hot-items]').replaceChildren();next();}}
+function watchDeals(items){
+ activeKey=keyFor(items);
+ const expiry=Math.min(window.DMJWeeklyDeal.end,...items.map(i=>i.promo_end?Date.parse(i.promo_end):Infinity));
+ clearTimeout(timer);
+ timer=setTimeout(refreshDeals,Math.max(0,expiry-Date.now()));
+ if(!poll)poll=setInterval(refreshDeals,30000);
+}
+async function refreshDeals(){
+ if(!hot.open)return;
+ if(!weekly(Date.now())){endDeals();return;}
+ if(checking||document.hidden)return;
+ checking=true;
+ try{
+  const r=await Promise.race([O.listings(),after(7000,null)]);
+  if(!hot.open)return;
+  const items=r?.items.filter(i=>eligible(i,Date.now())).sort((a,b)=>O.numericDiscount(b)-O.numericDiscount(a))||[];
+  if(!items.length){endDeals();return;}
+  if(activeKey!==keyFor(items)){
+   const urls=await Promise.race([O.signed(r.client,O.cardMedia(items)).catch(()=>({})),after(2200,{})]);
+   if(!hot.open)return;
+   const current=items.filter(i=>eligible(i,Date.now()));
+   if(!current.length){endDeals();return;}
+   render(current,urls); watchDeals(current);
+  }else watchDeals(items);
+ }catch(_){endDeals();}
+ finally{checking=false;}
+}
+window.addEventListener('focus',refreshDeals);
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshDeals();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDeals();});
 function display(d){
  if (document.querySelector('dialog[open]')) return false;
  d.showModal(); document.documentElement.classList.add('dmj-campaign-open');
@@ -51,13 +83,13 @@ async function begin(force,origin){
      deals=r.items.filter(i=>eligible(i,Date.now())).sort((a,b)=>O.numericDiscount(b)-O.numericDiscount(a));
      if(deals.length){
       const urls=await Promise.race([O.signed(r.client,O.cardMedia(deals)).catch(()=>({})),after(2200,{})]);
-      if(!weekly(Date.now()))deals=[];
-      else render(deals,urls);
+      deals=deals.filter(i=>eligible(i,Date.now()));
+      if(deals.length)render(deals,urls);
      }
     }
    }catch(_){}
   }
-  if(display(deals.length?hot:boom))put('sessionStorage',shown,'1');
+  if(display(deals.length?hot:boom)){put('sessionStorage',shown,'1');if(deals.length)watchDeals(deals);}
  }finally{busy=false;}
 }
 function next(){goingNext=true;hot.close();}
@@ -67,6 +99,7 @@ for(const d of [hot,boom]){
  d.querySelector('[data-campaign-dismiss]').addEventListener('click',()=>{put('localStorage',dismissed,String(Date.now()+86400000)); closeAll(d);});
  d.addEventListener('cancel',()=>{goingNext=false;});
  d.addEventListener('close',()=>{
+  if(d===hot){clearTimeout(timer);clearInterval(poll);poll=null;}
   if(d===hot&&goingNext){goingNext=false;if(display(boom))return;}
   document.documentElement.classList.remove('dmj-campaign-open'); if(opener?.isConnected)opener.focus();
  });
