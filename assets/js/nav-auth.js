@@ -51,18 +51,6 @@
     } catch (e) { if (window.console) console.warn('hideMemberUI error:', e); }
   }
 
-  // ── 라이딩 분석 로그인 게이트 (Danny 2026-05-25) ─────────────────────────────
-  // 배경: 마이페이지 인증은 백엔드 없는 localStorage shim 이라 사실상 로그인이 안 됨
-  //   (file:// origin·기기별 격리·crypto.subtle 부재 등). 그 결과 '라이딩 분석'
-  //   (riding-dashboard/) 으로 가는 nav 링크가 로그인 사용자 dropdown 안에만 있어
-  //   Danny 가 대시보드에 진입할 수 없었다.
-  // 사실: riding-dashboard/ 에는 내부 인증 체크·로그인 리다이렉트가 전혀 없다.
-  //   직접 URL 로 열면 로그인 없이 완전히 동작한다. 유일한 게이트는 "nav 진입 링크가
-  //   로그인 상태에서만 렌더된다"는 점뿐이었다.
-  // 현재: 공개 라이딩 메뉴를 잠시 노출하지 않는다 (2026-10-09).
-  // 아래 플래그는 로그아웃 메뉴 주입만 제어하며, 로그인 계정 메뉴에서도 링크를 제거했다.
-  // 라이딩 코드·저장 데이터·직접 URL 접근은 그대로 유지한다.
-  var RIDING_DASHBOARD_REQUIRES_LOGIN = true; // 공개 메뉴 노출 중단; 직접 URL 접근은 변경하지 않음.
 
   // ---- Auth state detection ----
   // §179 Supabase 전환 (데이빗 2026-06-03): 라이브 인증은 supabase-auth.js (window.DMJAuth,
@@ -334,52 +322,6 @@
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  // ── 라이딩 분석 게이트 해제 (Danny 2026-05-25) ───────────────────────────────
-  // 로그아웃 상태에서도 '라이딩 분석' 진입 링크를 nav 에 노출한다.
-  // 로그인 상태는 renderDesktopNav/renderMobileNav 가 만드는 계정 메뉴에 이미
-  // 링크가 있으므로 (중복 방지) 주입하지 않는다.
-  function injectRidingDashboardLink() {
-    if (RIDING_DASHBOARD_REQUIRES_LOGIN) return;  // Phase 12: 게이트 ON → 주입 중단
-    if (getSession()) return;                     // 로그인 상태 → 계정 메뉴에 이미 존재
-    var prefix = relPrefix();
-    var href = prefix + 'riding-dashboard/index.html';
-
-    // desktop — .nav__primary 의 CTA(또는 로그인) 링크 앞에 일반 nav 링크로 삽입
-    var primary = document.querySelector('.nav__primary');
-    if (primary && !primary.querySelector('[data-riding-dashboard-link]')) {
-      var a = document.createElement('a');
-      a.href = href;
-      a.className = 'nav__link';
-      a.setAttribute('role', 'menuitem');
-      a.setAttribute('data-riding-dashboard-link', '');
-      a.textContent = '라이딩 분석';
-      var anchor = primary.querySelector('.nav__link--cta') ||
-                   primary.querySelector('.nav__link--login');
-      if (anchor) primary.insertBefore(a, anchor);
-      else primary.appendChild(a);
-    }
-
-    // mobile — .mobile-menu__list 의 로그인 항목 뒤에 <li> 로 삽입
-    var mobileList = document.querySelector('.mobile-menu__list');
-    if (mobileList && !mobileList.querySelector('[data-riding-dashboard-link]')) {
-      var li = document.createElement('li');
-      var ma = document.createElement('a');
-      ma.href = href;
-      ma.setAttribute('data-riding-dashboard-link', '');
-      ma.textContent = '라이딩 분석';
-      li.appendChild(ma);
-      var loginLi = null;
-      mobileList.querySelectorAll('a').forEach(function (x) {
-        if (!loginLi && /(^|\/)login\.html$/.test(x.getAttribute('href') || '')) {
-          loginLi = x.closest('li');
-        }
-      });
-      if (loginLi && loginLi.nextSibling) mobileList.insertBefore(li, loginLi.nextSibling);
-      else if (loginLi) mobileList.appendChild(li);
-      else mobileList.insertBefore(li, mobileList.firstChild);
-    }
-  }
-
   function init() {
     try {
       if (MEMBER_UI_HIDDEN) {
@@ -390,7 +332,6 @@
         renderDesktopNav();
         renderMobileNav();
       }
-      injectRidingDashboardLink();  // 라이딩 분석 게이트 해제 (Danny 2026-05-25)
       // §145-G v9 (Danny 2026-05-14) — installSingleDropdownGuard 항상 실행 (logged out 도 다른 nav dropdown coordination 필요).
       // 이전 (renderDesktopNav 내부 호출) = logged in 만 실행 → logged out 시 multi-open 가드 누락 회귀.
       installSingleDropdownGuard();
