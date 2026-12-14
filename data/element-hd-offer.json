@@ -1,0 +1,34 @@
+{
+  "id": "takoon-element-hd",
+  "name": "Takoon Element HD",
+  "availability": "inquiry",
+  "options": [
+    "3.0㎡ / 카본 붐 포함",
+    "3.5㎡ / 카본 붐 포함",
+    "4.0㎡ / 카본 붐 포함",
+    "4.5㎡ / 카본 붐 포함",
+    "5.0㎡ / 카본 붐 포함"
+  ],
+  "retailVariants": [
+    {
+      "option": "3.0㎡ / 카본 붐 포함",
+      "priceKRW": 1470000
+    },
+    {
+      "option": "3.5㎡ / 카본 붐 포함",
+      "priceKRW": 1500000
+    },
+    {
+      "option": "4.0㎡ / 카본 붐 포함",
+      "priceKRW": 1530000
+    },
+    {
+      "option": "4.5㎡ / 카본 붐 포함",
+      "priceKRW": 1550000
+    },
+    {
+      "option": "5.0㎡ / 카본 붐 포함",
+      "priceKRW": 1590000
+    }
+  ]
+}

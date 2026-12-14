@@ -104,10 +104,14 @@
         });
         shipping(item);
       } else if (product && size) {
-        const r = await fetch("data/commerce.json");
+        const elementOffer = product === "takoon-element-hd";
+        const r = await fetch(elementOffer ? "data/element-hd-offer.json" : "data/commerce.json", { cache: "no-cache" });
         if (!r.ok) throw Error();
-        const item = (await r.json()).products?.find((p) => p.id === product && !p.publicHidden),
-          variant = item?.retailVariants?.find((v) => v.option === size);
+        const data = await r.json();
+        const item = elementOffer
+          ? (data.id === product && !data.publicHidden ? data : null)
+          : data.products?.find((p) => p.id === product && !p.publicHidden);
+        const variant = item?.retailVariants?.find((v) => v.option === size);
         if (variant || item?.options?.includes(size))
           display({
             id: item.id,
