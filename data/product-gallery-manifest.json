@@ -280,20 +280,6 @@
           "../../assets/images/products/levitaz/verified/levitaz_race_series_RW_R6_V2_G462363_o1000x1000px_2025.jpg",
           "../../assets/images/products/levitaz/verified/levitaz_race_series_Mast_R6_V1_G460700_l1000x1000px_2024.jpg"
         ],
-        "25772": [
-          "../../assets/images/products/levitaz/verified/levitaz_race_series_r6_v2mastV2-rwV2-config_set_vl2000x2000px_2026-05-11-132601_dtxd.jpg",
-          "../../assets/images/products/levitaz/verified/levitaz_race_series_r6_v2mastV1V2-rwV2-config_set_v.jpg",
-          "../../assets/images/products/levitaz/verified/levitaz_race_series_frontwing_r6_v2_o2000x2000px.jpg",
-          "../../assets/images/products/levitaz/verified/levitaz_race_series_frontwing_r6_v2_v2000x2000px.jpg",
-          "../../assets/images/products/levitaz/verified/levitaz_race_series_RW_R6_V2_G462363_o1000x1000px_2025.jpg",
-          "../../assets/images/products/levitaz/verified/levitaz_race_series_Mast_R6_V2_G462245_l1000x1000px_2024.jpg"
-        ],
-        "25778": [
-          "../../assets/images/products/levitaz/verified/levitaz_race_series_frontwing_r6_v3_o2000x2000px.jpg",
-          "../../assets/images/products/levitaz/verified/levitaz_race_series_frontwing_r6_v3_v2000x2000px.jpg",
-          "../../assets/images/products/levitaz/verified/levitaz_race_series_RW_R6_V2_G462363_o1000x1000px_2025.jpg",
-          "../../assets/images/products/levitaz/verified/levitaz_race_series_Mast_R6_V1_G460700_l1000x1000px_2024.jpg"
-        ],
         "24513": [
           "../../assets/images/products/levitaz/verified/levitaz_race_series_frontwing_r6_v3_o2000x2000px.jpg",
           "../../assets/images/products/levitaz/verified/levitaz_race_series_frontwing_r6_v3_v2000x2000px.jpg",
@@ -323,6 +309,20 @@
         ],
         "25528": [
           "../../assets/images/products/levitaz/verified/levitaz_race_series_Mast_R6_V2_G462245_l1000x1000px_2024.jpg"
+        ],
+        "25772": [
+          "../../assets/images/products/levitaz/verified/levitaz_race_series_r6_v2mastV2-rwV2-config_set_vl2000x2000px_2026-05-11-132601_dtxd.jpg",
+          "../../assets/images/products/levitaz/verified/levitaz_race_series_r6_v2mastV1V2-rwV2-config_set_v.jpg",
+          "../../assets/images/products/levitaz/verified/levitaz_race_series_frontwing_r6_v2_o2000x2000px.jpg",
+          "../../assets/images/products/levitaz/verified/levitaz_race_series_frontwing_r6_v2_v2000x2000px.jpg",
+          "../../assets/images/products/levitaz/verified/levitaz_race_series_RW_R6_V2_G462363_o1000x1000px_2025.jpg",
+          "../../assets/images/products/levitaz/verified/levitaz_race_series_Mast_R6_V2_G462245_l1000x1000px_2024.jpg"
+        ],
+        "25778": [
+          "../../assets/images/products/levitaz/verified/levitaz_race_series_frontwing_r6_v3_o2000x2000px.jpg",
+          "../../assets/images/products/levitaz/verified/levitaz_race_series_frontwing_r6_v3_v2000x2000px.jpg",
+          "../../assets/images/products/levitaz/verified/levitaz_race_series_RW_R6_V2_G462363_o1000x1000px_2025.jpg",
+          "../../assets/images/products/levitaz/verified/levitaz_race_series_Mast_R6_V1_G460700_l1000x1000px_2024.jpg"
         ]
       }
     },
@@ -1385,6 +1385,16 @@
       ],
       "groups": {},
       "checkedAt": "2026-11-11"
+    },
+    {
+      "id": "tkn-foil-pump-one",
+      "path": "products/takoon/foil-pump-one.html",
+      "source": "https://takoon.com/en-int/products/foil-pump-one",
+      "photos": [
+        "https://takoon.com/cdn/shop/files/PUMP-ONE---1800---Image-02_aae04da0-a0d9-4708-aab5-994f5a369223.png?v=1774069359&width=1000",
+        "https://takoon.com/cdn/shop/files/PUMP-ONE---1800---Image-04.png?v=1774069359&width=1000"
+      ],
+      "groups": {}
     }
   ]
 }

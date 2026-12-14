@@ -5476,7 +5476,7 @@
         "freightEUR": 300,
         "dutyAssumption": 0.08,
         "vat": 0.1,
-        "discount": 0.0
+        "discount": 0
       },
       "detailMedia": {
         "photos": [],
@@ -12580,42 +12580,42 @@
           "option": "5'3",
           "priceKRW": 210000,
           "sku": "TKFBDBC53",
-          "sourcePriceEUR": 59.0,
+          "sourcePriceEUR": 59,
           "estimated": false
         },
         {
           "option": "5'6",
           "priceKRW": 210000,
           "sku": "TKFBDBC56",
-          "sourcePriceEUR": 59.0,
+          "sourcePriceEUR": 59,
           "estimated": false
         },
         {
           "option": "5'10",
           "priceKRW": 210000,
           "sku": "TKFBDBC510",
-          "sourcePriceEUR": 59.0,
+          "sourcePriceEUR": 59,
           "estimated": false
         },
         {
           "option": "6'0",
           "priceKRW": 210000,
           "sku": "TKFBDBC60",
-          "sourcePriceEUR": 59.0,
+          "sourcePriceEUR": 59,
           "estimated": false
         },
         {
           "option": "6'2",
           "priceKRW": 210000,
           "sku": "TKFBDBC62",
-          "sourcePriceEUR": 59.0,
+          "sourcePriceEUR": 59,
           "estimated": false
         },
         {
           "option": "6'4",
           "priceKRW": 210000,
           "sku": "TKFBDBC64",
-          "sourcePriceEUR": 59.0,
+          "sourcePriceEUR": 59,
           "estimated": false
         }
       ],
@@ -12679,28 +12679,28 @@
           "option": "4'9",
           "priceKRW": 210000,
           "sku": "TKFBDBG49",
-          "sourcePriceEUR": 59.0,
+          "sourcePriceEUR": 59,
           "estimated": false
         },
         {
           "option": "5'0",
           "priceKRW": 210000,
           "sku": "TKFBDBG50",
-          "sourcePriceEUR": 59.0,
+          "sourcePriceEUR": 59,
           "estimated": false
         },
         {
           "option": "5'2",
           "priceKRW": 210000,
           "sku": "TKFBDBG52",
-          "sourcePriceEUR": 59.0,
+          "sourcePriceEUR": 59,
           "estimated": false
         },
         {
           "option": "5'4",
           "priceKRW": 220000,
           "sku": "TKFBDBG54",
-          "sourcePriceEUR": 65.0,
+          "sourcePriceEUR": 65,
           "estimated": false
         }
       ],
@@ -12765,35 +12765,35 @@
           "option": "5'8",
           "priceKRW": 220000,
           "sku": "TKFBDBGML58",
-          "sourcePriceEUR": 65.0,
+          "sourcePriceEUR": 65,
           "estimated": false
         },
         {
           "option": "5'10",
           "priceKRW": 220000,
           "sku": "TKFBDBGML510",
-          "sourcePriceEUR": 65.0,
+          "sourcePriceEUR": 65,
           "estimated": false
         },
         {
           "option": "6'0",
           "priceKRW": 220000,
           "sku": "TKFBDBGML60",
-          "sourcePriceEUR": 69.0,
+          "sourcePriceEUR": 69,
           "estimated": false
         },
         {
           "option": "6'4",
           "priceKRW": 220000,
           "sku": "TKFBDBGML64",
-          "sourcePriceEUR": 69.0,
+          "sourcePriceEUR": 69,
           "estimated": false
         },
         {
           "option": "6'6",
           "priceKRW": 220000,
           "sku": "TKFBDBGML66",
-          "sourcePriceEUR": 69.0,
+          "sourcePriceEUR": 69,
           "estimated": false
         }
       ],
@@ -12858,35 +12858,35 @@
           "option": "6'2",
           "priceKRW": 220000,
           "sku": "TKFBDUG62",
-          "sourcePriceEUR": 69.0,
+          "sourcePriceEUR": 69,
           "estimated": false
         },
         {
           "option": "6'6",
           "priceKRW": 220000,
           "sku": "TKFBDUG66",
-          "sourcePriceEUR": 69.0,
+          "sourcePriceEUR": 69,
           "estimated": false
         },
         {
           "option": "6'8",
           "priceKRW": 220000,
           "sku": "TKFBDUG68",
-          "sourcePriceEUR": 69.0,
+          "sourcePriceEUR": 69,
           "estimated": false
         },
         {
           "option": "6'10",
           "priceKRW": 220000,
           "sku": "TKFBDUG610",
-          "sourcePriceEUR": 69.0,
+          "sourcePriceEUR": 69,
           "estimated": false
         },
         {
           "option": "7'0",
           "priceKRW": 220000,
           "sku": "TKFBDUG70",
-          "sourcePriceEUR": 69.0,
+          "sourcePriceEUR": 69,
           "estimated": false
         }
       ],
@@ -12951,28 +12951,28 @@
           "option": "4'6",
           "priceKRW": 170000,
           "sku": "TKWDB46",
-          "sourcePriceEUR": 37.0,
+          "sourcePriceEUR": 37,
           "estimated": false
         },
         {
           "option": "5'0",
           "priceKRW": 170000,
           "sku": "TKWDB50",
-          "sourcePriceEUR": 38.0,
+          "sourcePriceEUR": 38,
           "estimated": false
         },
         {
           "option": "5'4",
           "priceKRW": 170000,
           "sku": "TKWDB54",
-          "sourcePriceEUR": 39.0,
+          "sourcePriceEUR": 39,
           "estimated": false
         },
         {
           "option": "6'0",
           "priceKRW": 170000,
           "sku": "TKWDB60",
-          "sourcePriceEUR": 40.0,
+          "sourcePriceEUR": 40,
           "estimated": false
         }
       ],
@@ -13038,14 +13038,14 @@
           "option": "80",
           "priceKRW": 170000,
           "sku": "TKPUMPDB-80",
-          "sourcePriceEUR": 39.0,
+          "sourcePriceEUR": 39,
           "estimated": false
         },
         {
           "option": "90",
           "priceKRW": 170000,
           "sku": "TKPUMPDB-90",
-          "sourcePriceEUR": 39.0,
+          "sourcePriceEUR": 39,
           "estimated": false
         }
       ],
@@ -13106,7 +13106,7 @@
           "option": "단일 사이즈",
           "priceKRW": 180000,
           "sku": "TKPSDAYBAG",
-          "sourcePriceEUR": 45.0,
+          "sourcePriceEUR": 45,
           "estimated": false
         }
       ],
@@ -13168,14 +13168,14 @@
           "option": "150",
           "priceKRW": 190000,
           "sku": "TKTTDB150",
-          "sourcePriceEUR": 49.0,
+          "sourcePriceEUR": 49,
           "estimated": false
         },
         {
           "option": "170",
           "priceKRW": 210000,
           "sku": "TKTTDB170",
-          "sourcePriceEUR": 59.0,
+          "sourcePriceEUR": 59,
           "estimated": false
         }
       ],
@@ -14038,9 +14038,9 @@
         "assets/images/products/takoon/verified-20261013/xs.webp"
       ],
       "specs": {
-        "면적": "400 / 820 / 940cm²",
         "820": "스팬 786.1mm · 코드 134mm · 두께 17mm · 종횡비 7.5",
         "940": "스팬 852mm · 코드 145mm · 두께 18.7mm · 종횡비 7.7",
+        "면적": "400 / 820 / 940cm²",
         "소재": "폼 코어와 프리프레그 카본",
         "포함": "개별 보호 커버"
       },
@@ -14204,6 +14204,97 @@
         "deliveryLabel": "배송 7~10일",
         "confirmationLabel": "잔여 수량·행사 적용 및 배송 기산일은 상담에서 확인합니다."
       }
+    },
+    {
+      "id": "tkn-foil-pump-one",
+      "brand": "takoon",
+      "name": "Foil Pump One",
+      "category": "foil",
+      "subcategory": "포일 세트",
+      "path": "products/takoon/foil-pump-one.html",
+      "image": "https://takoon.com/cdn/shop/files/PUMP-ONE---1800---Image-02_aae04da0-a0d9-4708-aab5-994f5a369223.png?v=1774069359&width=1000",
+      "description": "펌핑·독 스타트 입문을 위한 포일 풀세트",
+      "headline": "펌핑·독 스타트 입문을 위한 포일 풀세트",
+      "options": [
+        "1600 cm² / 70 cm",
+        "1600 cm² / 75 cm",
+        "1800 cm² / 70 cm",
+        "1800 cm² / 75 cm",
+        "2000 cm² / 70 cm",
+        "2000 cm² / 75 cm"
+      ],
+      "price": 1430000,
+      "priceMax": 1480000,
+      "priceStatus": "fixed",
+      "availability": "inquiry",
+      "source": "https://takoon.com/en-int/products/foil-pump-one",
+      "priority": "value",
+      "minLevel": 0,
+      "raceOnly": false,
+      "discipline": "pump",
+      "environments": [
+        "flat"
+      ],
+      "purposes": [
+        "pump"
+      ],
+      "notes": [
+        "Glide 220 리어윙 포함. 보드 별도."
+      ],
+      "manufacturerSummary": "펌핑·독 스타트 입문을 위한 포일 풀세트",
+      "verifiedAt": "2026-12-14",
+      "manufacturerLevels": [],
+      "foilType": "complete",
+      "retailVariants": [
+        {
+          "option": "1600 cm² / 70 cm",
+          "priceKRW": 1430000,
+          "sku": null,
+          "estimated": false
+        },
+        {
+          "option": "1600 cm² / 75 cm",
+          "priceKRW": 1440000,
+          "sku": null,
+          "estimated": false
+        },
+        {
+          "option": "1800 cm² / 70 cm",
+          "priceKRW": 1450000,
+          "sku": null,
+          "estimated": false
+        },
+        {
+          "option": "1800 cm² / 75 cm",
+          "priceKRW": 1460000,
+          "sku": null,
+          "estimated": false
+        },
+        {
+          "option": "2000 cm² / 70 cm",
+          "priceKRW": 1480000,
+          "sku": null,
+          "estimated": false
+        },
+        {
+          "option": "2000 cm² / 75 cm",
+          "priceKRW": 1480000,
+          "sku": null,
+          "estimated": false
+        }
+      ],
+      "gallery": [
+        "https://takoon.com/cdn/shop/files/PUMP-ONE---1800---Image-02_aae04da0-a0d9-4708-aab5-994f5a369223.png?v=1774069359&width=1000",
+        "https://takoon.com/cdn/shop/files/PUMP-ONE---1800---Image-04.png?v=1774069359&width=1000"
+      ],
+      "specs": {
+        "프론트윙": "1600 / 1800 / 2000 cm²",
+        "마스트": "19 mm 알루미늄 70 / 75 cm",
+        "리어윙": "Glide 220"
+      },
+      "tables": [],
+      "videos": [],
+      "priceSource": "기존 DMJ Foil Pump One 국내 판매가"
     }
   ],
   "policy": "DMJ 매장 추천 기준 · 2026-09-24 · 제조사 성능 등급 아님",
