@@ -2,6 +2,7 @@
 'use strict';
 const hot = document.querySelector('#dmj-weekly-deals'), boom = document.querySelector('#dmj-hybrid-feature');
 if (!hot || !boom || typeof hot.showModal !== 'function') return;
+const wind=document.getElementById('dmj-wind-pro-feature');
 const O = window.DMJOutlet, {start,weekly,eligible} = window.DMJWeeklyDeal;
 const monthEnd = Date.parse('2027-01-01T00:00:00+09:00');
 const shown = 'dmj-december-home-20261214-shown', dismissed = 'dmj-december-home-20261214-dismissed';
@@ -69,12 +70,16 @@ function render(items, urls){
  });
 }
 const after = (ms, fallback) => new Promise(resolve=>setTimeout(()=>resolve(fallback),ms));
-async function begin(force,origin){
+async function begin(force,origin,skipWind=false){
  if(busy||document.querySelector('dialog[open]'))return;
  const now=Date.now();
- if(!force&&(now<start||now>=monthEnd||get('sessionStorage',shown)||Number(get('localStorage',dismissed))>now))return;
+ if(!force&&(now<start||get('sessionStorage',shown)||Number(get('localStorage',dismissed))>now))return;
  opener=origin||document.activeElement; busy=true;
  try{
+  if(!skipWind&&wind&&await Promise.race([window.DMJWindProOffer||Promise.resolve(null),after(2500,null)])){
+   if(display(wind))put('sessionStorage',shown,'1'); return;
+  }
+  if(now>=monthEnd&&!force)return;
   let deals=[];
   if(weekly(now)&&O){
    try{
@@ -106,5 +111,16 @@ for(const d of [hot,boom]){
 }
 hot.querySelector('[data-campaign-next]').addEventListener('click',next);
 document.querySelectorAll('[data-dmj-campaign-open]').forEach(el=>el.addEventListener('click',()=>begin(true,el)));
+if(wind){
+ let showNext=false;
+ wind.querySelector('[data-campaign-close]').addEventListener('click',()=>wind.close());
+ wind.querySelector('[data-campaign-next]').addEventListener('click',()=>{showNext=true;wind.close();});
+ wind.querySelector('[data-campaign-dismiss]').addEventListener('click',()=>{put('localStorage',dismissed,String(Date.now()+86400000));wind.close();});
+ wind.addEventListener('close',()=>{
+  document.documentElement.classList.remove('dmj-campaign-open');
+  if(showNext){showNext=false;if(Date.now()<monthEnd){begin(true,opener,true);return;}}
+  if(opener?.isConnected)opener.focus();
+ });
+}
 begin(false);
 })();

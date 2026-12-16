@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "id": "wip-wing-wind-pro-harness",
+  "option": "S-M",
+  "regularPriceKRW": 430000,
+  "priceKRW": 250000,
+  "limit": 4,
+  "title": "WIP 윙 윈드 프로 하네스 특가",
+  "deadlineLabel": "4개 소진 시 종료",
+  "allocationLabel": "선착순 4개 · S–M",
+  "deliveryLabel": "택배비 무료",
+  "confirmationLabel": "문의 후 잔여 수량을 확인해 드립니다."
+}

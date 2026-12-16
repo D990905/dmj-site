@@ -111,6 +111,10 @@
         const item = elementOffer
           ? (data.id === product && !data.publicHidden ? data : null)
           : data.products?.find((p) => p.id === product && !p.publicHidden);
+        if(item?.id === 'wip-wing-wind-pro-harness' && size === 'S-M'){
+          const offer=await window.DMJWindProOffer;
+          if(offer)item.promotion={...offer,endsAt:'9999-12-31T00:00:00Z'};
+        }
         const variant = item?.retailVariants?.find((v) => v.option === size);
         if (variant || item?.options?.includes(size))
           display({
