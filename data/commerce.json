@@ -8057,6 +8057,7 @@
     },
     {
       "id": "wip-wing-belt-3-0",
+      "publicHidden": true,
       "brand": "wip",
       "name": "Wing Belt 3.0",
       "category": "accessory",
