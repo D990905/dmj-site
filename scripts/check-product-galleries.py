@@ -16,9 +16,16 @@ class Gallery(HTMLParser):
 manifest=json.loads((ROOT/'data/product-gallery-manifest.json').read_text())
 products=json.loads((ROOT/'data/commerce.json').read_text())['products']
 assert {p['id'] for p in products}=={p['id'] for p in manifest['products']},'Catalog/manifest mismatch: review new products'
+products_by_id={p['id']: p for p in products}
 errors=[]
 for p in manifest['products']:
     page=ROOT/p['path'];s=page.read_text();g=Gallery();g.feed(s)
+    if '<main data-sale-retired ' in s:
+        if not products_by_id[p['id']].get('publicHidden'):
+            errors.append(p['id']+': retired page must be hidden from the public catalog')
+        if '<meta name="robots" content="noindex, follow">' not in s or g.photos or 'inquiry.html' in s:
+            errors.append(p['id']+': retired page must be noindex with no gallery or purchase link')
+        continue
     if set(g.photos)!=set(p['photos']):errors.append(p['id']+': gallery photos differ from verified manifest')
     if g.groups!=p['groups']:errors.append(p['id']+': configuration photos differ')
     for src in set(g.photos):
