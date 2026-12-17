@@ -9791,126 +9791,189 @@
     {
       "id": "takoon-parawing-cloud",
       "brand": "takoon",
-      "name": "Parawing Cloud",
+      "name": "Parawing Cloud 2027",
       "category": "parawing",
       "path": "products/takoon/parawing-cloud.html",
-      "image": "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud---Image-10.png?v=1775658233",
-      "description": "Skytex 캐노피를 적용해 가벼움과 반응성을 강조한 모델입니다. 풍상 주행과 부드러운 출력 조절을 고려했으며 카본 바와 색상별 브라이들로 조작과 정리를 돕습니다.",
-      "headline": "가벼운 조작감과 풍상 성능을 위한 파라윙",
+      "image": "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V4-Blue-Yellow---Image-01.png?v=1794300460",
+      "description": "타쿤 Cloud 2027은 미풍에서 출발할 때 필요한 힘과 풍상 주행 효율을 함께 고려한 패러윙입니다. 32·40 g/㎡ 원단, 인체공학적 카본 바, 색상으로 구분한 브라이들을 적용했습니다.",
+      "headline": "프리라이드부터 다운윈드까지, 한 장으로",
       "options": [
-        "2.5 / C5",
-        "2.5 / C6",
-        "2.5 / White",
-        "3.0 / C5",
-        "3.0 / C6",
-        "3.0 / White",
-        "3.5 / C5",
-        "3.5 / C6",
-        "3.5 / White",
-        "4.0 / C5",
-        "4.0 / C6",
-        "4.0 / White",
-        "4.7 / C5",
-        "4.7 / C6",
-        "4.7 / White"
+        "2.0 / C8",
+        "2.0 / C7",
+        "2.0 / C2",
+        "2.0 / C3",
+        "2.5 / C8",
+        "2.5 / C7",
+        "2.5 / C2",
+        "2.5 / C3",
+        "3.0 / C8",
+        "3.0 / C7",
+        "3.0 / C2",
+        "3.0 / C3",
+        "3.5 / C8",
+        "3.5 / C7",
+        "3.5 / C2",
+        "3.5 / C3",
+        "4.0 / C8",
+        "4.0 / C7",
+        "4.0 / C2",
+        "4.0 / C3",
+        "4.5 / C8",
+        "4.5 / C7",
+        "4.5 / C2",
+        "4.5 / C3"
       ],
       "retailVariants": [
         {
-          "option": "2.5 / C5",
-          "priceKRW": 640000,
-          "sku": "TKPCLC5GB25",
+          "option": "2.0 / C8",
+          "priceKRW": 660000,
+          "sku": "TKPCLOUD2720C8",
           "estimated": false
         },
         {
-          "option": "2.5 / C6",
-          "priceKRW": 640000,
-          "sku": "TKPCLC6GR25",
+          "option": "2.0 / C7",
+          "priceKRW": 660000,
+          "sku": "TKPCLOUD2720C7",
           "estimated": false
         },
         {
-          "option": "2.5 / White",
-          "priceKRW": 640000,
-          "sku": "TKPARAC25",
+          "option": "2.0 / C2",
+          "priceKRW": 660000,
+          "sku": "TKPCLOUD2720C2",
           "estimated": false
         },
         {
-          "option": "3.0 / C5",
-          "priceKRW": 680000,
-          "sku": "TKPCLC5GB30",
+          "option": "2.0 / C3",
+          "priceKRW": 660000,
+          "sku": "TKPCLOUD2720C3",
           "estimated": false
         },
         {
-          "option": "3.0 / C6",
-          "priceKRW": 680000,
-          "sku": "TKPCLC6GR30",
+          "option": "2.5 / C8",
+          "priceKRW": 700000,
+          "sku": "TKPCLOUD2725C8",
           "estimated": false
         },
         {
-          "option": "3.0 / White",
-          "priceKRW": 680000,
-          "sku": "TKPARAC30",
+          "option": "2.5 / C7",
+          "priceKRW": 700000,
+          "sku": "TKPCLOUD2725C7",
           "estimated": false
         },
         {
-          "option": "3.5 / C5",
-          "priceKRW": 710000,
-          "sku": "TKPCLC5GB35",
+          "option": "2.5 / C2",
+          "priceKRW": 700000,
+          "sku": "TKPCLOUD2725C2",
           "estimated": false
         },
         {
-          "option": "3.5 / C6",
-          "priceKRW": 710000,
-          "sku": "TKPCLC6GR35",
+          "option": "2.5 / C3",
+          "priceKRW": 700000,
+          "sku": "TKPCLOUD2725C3",
           "estimated": false
         },
         {
-          "option": "3.5 / White",
-          "priceKRW": 710000,
-          "sku": "TKPARAC35",
+          "option": "3.0 / C8",
+          "priceKRW": 750000,
+          "sku": "TKPCLOUD2730C8",
           "estimated": false
         },
         {
-          "option": "4.0 / C5",
-          "priceKRW": 730000,
-          "sku": "TKPCLC5GB40",
+          "option": "3.0 / C7",
+          "priceKRW": 750000,
+          "sku": "TKPCLOUD2730C7",
           "estimated": false
         },
         {
-          "option": "4.0 / C6",
-          "priceKRW": 730000,
-          "sku": "TKPCLC6GR40",
+          "option": "3.0 / C2",
+          "priceKRW": 750000,
+          "sku": "TKPCLOUD2730C2",
           "estimated": false
         },
         {
-          "option": "4.0 / White",
-          "priceKRW": 730000,
-          "sku": "TKPARAC40",
+          "option": "3.0 / C3",
+          "priceKRW": 750000,
+          "sku": "TKPCLOUD2730C3",
           "estimated": false
         },
         {
-          "option": "4.7 / C5",
-          "priceKRW": 920000,
-          "sku": "TKPCLC5GB47",
+          "option": "3.5 / C8",
+          "priceKRW": 780000,
+          "sku": "TKPCLOUD2735C8",
           "estimated": false
         },
         {
-          "option": "4.7 / C6",
-          "priceKRW": 770000,
-          "sku": "TKPCLC6GR47",
+          "option": "3.5 / C7",
+          "priceKRW": 780000,
+          "sku": "TKPCLOUD2735C7",
           "estimated": false
         },
         {
-          "option": "4.7 / White",
-          "priceKRW": 770000,
-          "sku": "TKPARAC45",
+          "option": "3.5 / C2",
+          "priceKRW": 780000,
+          "sku": "TKPCLOUD2735C2",
+          "estimated": false
+        },
+        {
+          "option": "3.5 / C3",
+          "priceKRW": 780000,
+          "sku": "TKPCLOUD2735C3",
+          "estimated": false
+        },
+        {
+          "option": "4.0 / C8",
+          "priceKRW": 810000,
+          "sku": "TKPCLOUD2740C8",
+          "estimated": false
+        },
+        {
+          "option": "4.0 / C7",
+          "priceKRW": 810000,
+          "sku": "TKPCLOUD2740C7",
+          "estimated": false
+        },
+        {
+          "option": "4.0 / C2",
+          "priceKRW": 810000,
+          "sku": "TKPCLOUD2740C2",
+          "estimated": false
+        },
+        {
+          "option": "4.0 / C3",
+          "priceKRW": 810000,
+          "sku": "TKPCLOUD2740C3",
+          "estimated": false
+        },
+        {
+          "option": "4.5 / C8",
+          "priceKRW": 860000,
+          "sku": "TKPCLOUD2745C8",
+          "estimated": false
+        },
+        {
+          "option": "4.5 / C7",
+          "priceKRW": 860000,
+          "sku": "TKPCLOUD2745C7",
+          "estimated": false
+        },
+        {
+          "option": "4.5 / C2",
+          "priceKRW": 860000,
+          "sku": "TKPCLOUD2745C2",
+          "estimated": false
+        },
+        {
+          "option": "4.5 / C3",
+          "priceKRW": 860000,
+          "sku": "TKPCLOUD2745C3",
           "estimated": false
         }
       ],
-      "price": 640000,
-      "priceMax": 920000,
+      "price": 660000,
+      "priceMax": 860000,
       "priceStatus": "fixed",
       "availability": "inquiry",
-      "source": "https://takoon.com/en-int/products/parawing-cloud",
+      "source": "https://takoon.com/en-int/products/parawing-cloud-2027",
       "priority": "value",
       "minLevel": 1,
       "raceOnly": false,
@@ -9924,16 +9987,16 @@
         "wave"
       ],
       "gallery": [
-        "assets/images/products/gallery-verified/7f2b7d8cfbce28670827.png",
-        "assets/images/products/gallery-verified/31c4cdcf045cf5755539.png",
-        "assets/images/products/gallery-verified/9826da1af36f2abf9a25.png",
-        "assets/images/products/gallery-verified/b124db773fd18e48e3f7.png",
-        "assets/images/products/gallery-verified/d7736baed125ffe561d0.png",
-        "assets/images/products/gallery-verified/b0073de92d9bb6083523.png"
+        "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V4-Blue-Yellow---Image-01.png?v=1794300460",
+        "https://cdn.shopify.com/s/files/1/2503/9576/files/Stills-V5---Burgundy-Blue---Image-01.png?v=1794300435",
+        "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V6---Blue_White---Image-01.png?v=1794300431",
+        "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V6---Gold_White---Image-01.png?v=1794300457",
+        "https://takoon.com/cdn/shop/files/Cloud_2027_2_2400x.jpg?v=1794383836",
+        "https://takoon.com/cdn/shop/files/Cloud_2027_4_2400x.jpg?v=1794383835"
       ],
-      "verifiedAt": "2026-09-25",
-      "priceSource": "takoon_korea_pricing_2026-09-24_final.xlsx",
-      "priceFixedAt": "2026-09-25",
+      "verifiedAt": "2026-12-17",
+      "priceSource": "단무지 확정 판매가 · 2026-12-18",
+      "priceFixedAt": "2026-12-18",
       "notes": [
         "파라윙 조작 경험과 보드·포일 조합을 함께 확인"
       ],
@@ -9941,124 +10004,86 @@
         [
           [
             "면적 (㎡)",
+            "2.0",
             "2.5",
-            "3",
+            "3.0",
             "3.5",
-            "4",
-            "4.7"
+            "4.0",
+            "4.5"
           ],
           [
-            "스팬 (m)",
-            "2.53",
-            "2.77",
-            "2.99",
-            "3.2",
-            "3.47"
-          ],
-          [
-            "코드 (m)",
-            "1.17",
-            "1.29",
-            "1.39",
-            "1.49",
-            "1.61"
-          ],
-          [
-            "라인 길이 (m)",
-            "1.55",
-            "1.70",
-            "1.70",
-            "1.76",
-            "1.80"
-          ],
-          [
-            "라인 포함 중량 · 바 제외 (g)",
-            "350",
-            "420",
-            "490",
-            "560",
-            "630"
-          ],
-          [
-            "바 중량 (g)",
-            "130",
-            "130",
-            "130",
-            "130",
-            "130"
+            "국내 판매가",
+            "₩660,000",
+            "₩700,000",
+            "₩750,000",
+            "₩780,000",
+            "₩810,000",
+            "₩860,000"
           ]
         ]
       ],
       "detailMedia": {
         "photos": [
           {
-            "url": "https://takoon.com/cdn/shop/files/parawing-cloud_carousel-1_1200x.jpg?v=11977055881426673651",
-            "kind": "riding",
-            "local": "assets/images/product-stories/2597bcd48ff109047a.jpg"
+            "url": "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V4-Blue-Yellow---Image-01.png?v=1794300460",
+            "kind": "product"
           },
           {
-            "url": "https://takoon.com/cdn/shop/files/parawing-cloud_carousel-2_1200x.jpg?v=5108744344919842123",
-            "kind": "riding",
-            "local": "assets/images/product-stories/17b3ac7747417aec07.jpg"
+            "url": "https://cdn.shopify.com/s/files/1/2503/9576/files/Stills-V5---Burgundy-Blue---Image-01.png?v=1794300435",
+            "kind": "product"
           },
           {
-            "url": "https://takoon.com/cdn/shop/files/Parawing-Cloud---Image-09_502c0134-9026-4ee3-9474-c14c0e576e63_1200x.png?v=1760538939",
-            "kind": "feature",
-            "local": "assets/images/product-stories/5d47a7fd9712d69ed9.png"
+            "url": "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V6---Blue_White---Image-01.png?v=1794300431",
+            "kind": "product"
           },
           {
-            "url": "https://takoon.com/cdn/shop/files/Parawing-Cloud---Image-05_40cm_1200x.png?v=1770982373",
-            "kind": "feature",
-            "local": "assets/images/product-stories/6d6a85ae1b6b74dcc2.png"
+            "url": "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V6---Gold_White---Image-01.png?v=1794300457",
+            "kind": "product"
           },
           {
-            "url": "https://takoon.com/cdn/shop/files/Parawing-Cloud---description_updated_1200x.jpg?v=1760520057",
-            "kind": "feature",
-            "local": "assets/images/product-stories/aa4a2b9075ce8c8806.jpg"
+            "url": "https://takoon.com/cdn/shop/files/Cloud_2027_2_2400x.jpg?v=1794383836",
+            "kind": "riding"
+          },
+          {
+            "url": "https://takoon.com/cdn/shop/files/Cloud_2027_4_2400x.jpg?v=1794383835",
+            "kind": "riding"
           }
         ],
         "videos": [
-          "https://youtu.be/E2VE9eWCCnU",
-          "https://cdn.shopify.com/videos/c/o/v/462ec510fa0f499fb33a3f618e4bf8ac.mp4"
+          "https://youtu.be/u1rqhAEz3iE"
         ],
-        "source": "https://takoon.com/en-int/products/parawing-cloud",
-        "checkedAt": "2026-09-27"
+        "source": "https://takoon.com/en-int/products/parawing-cloud-2027",
+        "checkedAt": "2026-12-17"
       },
       "galleryImages": [
-        "assets/images/products/gallery-verified/7f2b7d8cfbce28670827.png",
-        "assets/images/products/gallery-verified/31c4cdcf045cf5755539.png",
-        "assets/images/products/gallery-verified/9826da1af36f2abf9a25.png",
-        "assets/images/products/gallery-verified/b124db773fd18e48e3f7.png",
-        "assets/images/products/gallery-verified/d7736baed125ffe561d0.png",
-        "assets/images/products/gallery-verified/b0073de92d9bb6083523.png"
+        "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V4-Blue-Yellow---Image-01.png?v=1794300460",
+        "https://cdn.shopify.com/s/files/1/2503/9576/files/Stills-V5---Burgundy-Blue---Image-01.png?v=1794300435",
+        "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V6---Blue_White---Image-01.png?v=1794300431",
+        "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V6---Gold_White---Image-01.png?v=1794300457",
+        "https://takoon.com/cdn/shop/files/Cloud_2027_2_2400x.jpg?v=1794383836",
+        "https://takoon.com/cdn/shop/files/Cloud_2027_4_2400x.jpg?v=1794383835"
       ],
       "gallerySource": {
-        "url": "https://takoon.com/en-int/products/parawing-cloud",
-        "checkedAt": "2026-09-30",
+        "url": "https://takoon.com/en-int/products/parawing-cloud-2027",
+        "checkedAt": "2026-12-17",
         "photos": [
           {
-            "url": "https://takoon.com/cdn/shop/files/Parawing-Cloud---Image-10.png?v=1775658233",
-            "local": "assets/images/products/gallery-verified/7f2b7d8cfbce28670827.png"
+            "url": "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V4-Blue-Yellow---Image-01.png?v=1794300460"
           },
           {
-            "url": "https://takoon.com/cdn/shop/files/Parawing-Cloud---Image-09.png?v=1775658233",
-            "local": "assets/images/products/gallery-verified/31c4cdcf045cf5755539.png"
+            "url": "https://cdn.shopify.com/s/files/1/2503/9576/files/Stills-V5---Burgundy-Blue---Image-01.png?v=1794300435"
           },
           {
-            "url": "https://takoon.com/cdn/shop/files/Parawing-Cloud---C6---Image-01.png?v=1775658233",
-            "local": "assets/images/products/gallery-verified/9826da1af36f2abf9a25.png"
+            "url": "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V6---Blue_White---Image-01.png?v=1794300431"
           },
           {
-            "url": "https://takoon.com/cdn/shop/files/Parawing-Cloud---C6---Image-02.png?v=1775658233",
-            "local": "assets/images/products/gallery-verified/b124db773fd18e48e3f7.png"
+            "url": "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V6---Gold_White---Image-01.png?v=1794300457"
           },
           {
-            "url": "https://takoon.com/cdn/shop/files/Parawing-Cloud---C5---Image-01.png?v=1775658233",
-            "local": "assets/images/products/gallery-verified/d7736baed125ffe561d0.png"
+            "url": "https://takoon.com/cdn/shop/files/Cloud_2027_2_2400x.jpg?v=1794383836"
           },
           {
-            "url": "https://takoon.com/cdn/shop/files/Parawing-Cloud---C5---Image-02.png?v=1775658233",
-            "local": "assets/images/products/gallery-verified/b0073de92d9bb6083523.png"
+            "url": "https://takoon.com/cdn/shop/files/Cloud_2027_4_2400x.jpg?v=1794383835"
           }
         ]
       }

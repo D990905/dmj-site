@@ -754,14 +754,14 @@
     {
       "id": "takoon-parawing-cloud",
       "path": "products/takoon/parawing-cloud.html",
-      "source": "https://takoon.com/en-int/products/parawing-cloud",
+      "source": "https://takoon.com/en-int/products/parawing-cloud-2027",
       "photos": [
-        "../../assets/images/products/gallery-verified/7f2b7d8cfbce28670827.png",
-        "../../assets/images/products/gallery-verified/31c4cdcf045cf5755539.png",
-        "../../assets/images/products/gallery-verified/9826da1af36f2abf9a25.png",
-        "../../assets/images/products/gallery-verified/b124db773fd18e48e3f7.png",
-        "../../assets/images/products/gallery-verified/d7736baed125ffe561d0.png",
-        "../../assets/images/products/gallery-verified/b0073de92d9bb6083523.png"
+        "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V4-Blue-Yellow---Image-01.png?v=1794300460",
+        "https://cdn.shopify.com/s/files/1/2503/9576/files/Stills-V5---Burgundy-Blue---Image-01.png?v=1794300435",
+        "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V6---Blue_White---Image-01.png?v=1794300431",
+        "https://cdn.shopify.com/s/files/1/2503/9576/files/Parawing-Cloud-V2.7---V6---Gold_White---Image-01.png?v=1794300457",
+        "https://takoon.com/cdn/shop/files/Cloud_2027_2_2400x.jpg?v=1794383836",
+        "https://takoon.com/cdn/shop/files/Cloud_2027_4_2400x.jpg?v=1794383835"
       ],
       "groups": {}
     },
