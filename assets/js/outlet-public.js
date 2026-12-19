@@ -1,7 +1,9 @@
 (async function(){'use strict';const O=DMJOutlet,$=id=>document.getElementById(id);let items=[],urls={},kind='all',busy=false,lastCatalog='';const id=new URLSearchParams(location.search).get('id');
  const windsurfIds=new Set(["21af2fe5-581d-4b4f-8d06-3c7ede7d1962","f8d229d1-a844-48f3-8231-936bb7f34444","a7dd5fec-2cce-40e0-a2f5-33d1f2b6e760"]);
+ const pinnedPriority=new Map([["7a5a596d-c939-459a-baf1-c04131cfb42b",-2],["019486d7-f321-4fd5-902a-613d340793e1",-1]]);
  function displayPriority(item){
   const title=(item.title||'').trim();
+  if(pinnedPriority.has(item.id))return pinnedPriority.get(item.id);
   if(windsurfIds.has(item.id)||/윈드서핑|\bwindsurf(?:ing)?\b/i.test(title))return 4;
   if(/^M1(?:-?X)?(?:\s|$)/i.test(title))return 0;
   if(/^M1-?[RL](?:\s|$)/i.test(title))return 1;
