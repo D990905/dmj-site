@@ -68,7 +68,7 @@ function photoFrameState(photo,dimensions,override){
  const x=clamp(valid?raw.x:0,-limitX,limitX),y=clamp(valid?raw.y:0,-limitY,limitY);
  return {version:1,zoom,x,y,maxZoom,limitX,limitY,width:g.width*zoom,left:50+(g.left-50)*zoom+x,top:50+(g.top-50)*zoom+y};
 }
-/* Portrait cover photo (Takoon Wing V4 Pro 6.5): fill the card width and crop top/bottom with the wing centered, instead of contain letterboxing. */ const coverCardPhotos=new Set(['7a5a596d-c939-459a-baf1-c04131cfb42b/b4434133-5ba9-457d-a546-7f3020c4d7cb.jpg']); function framePhoto(link,img,photo){
+/* Portrait cover photos (Takoon Wing V4 Pro 6.5, Takoon VX Pro V2 5.0): fill the card width and crop top/bottom with the wing centered, instead of contain letterboxing. */ const coverCardPhotos=new Set(['7a5a596d-c939-459a-baf1-c04131cfb42b/b4434133-5ba9-457d-a546-7f3020c4d7cb.jpg','019486d7-f321-4fd5-902a-613d340793e1/8431a60e-6a24-4299-973d-912d66f141fc.jpg']); function framePhoto(link,img,photo){
  const apply=()=>{if(coverCardPhotos.has(frameKey(photo))){link.dataset.wingFrame='true';link.style.setProperty('--wing-image-width','100%');link.style.setProperty('--wing-image-left','50%');link.style.setProperty('--wing-image-top','50%');return;}const state=photoFrameState(photo,{width:img.naturalWidth,height:img.naturalHeight});if(!state)return;
  if(!wingSubjects[frameKey(photo)]&&!photo.card_frame)return;
  link.dataset.wingFrame='true';link.style.setProperty('--wing-image-width',state.width+'%');link.style.setProperty('--wing-image-left',state.left+'%');link.style.setProperty('--wing-image-top',state.top+'%');};
