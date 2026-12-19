@@ -12,7 +12,7 @@
  let edition='26/27'; const splitEdition=id==='ppc-m2';
  if(count<1||count>3)return;
  const labels=count===1?['사이즈']:count===3?['사이즈','색상','핸들 구성']:id==='ppc-r1'?['보드 사이즈','포일 연결 방식']:id==='ppc-orbit'||id==='ppc-m2'||takoonParawing?['사이즈','색상']:['사이즈','핸들 구성'];
- function korean(s){if(takoonWing){if(s==='Orange')return '오렌지';if(s==='White')return '화이트';if(/^\d/.test(s))return s+'㎡';if(s.startsWith('싱글 붐'))return s+' (+226,000원)';if(s.startsWith('투바'))return s+' (+183,000원)';}return s.replace(/ \(2[56]\/2[67]\)/g,'').replaceAll('White/Grey','화이트 / 그레이').replaceAll('Green/Grey','그린 / 그레이').replaceAll('Dual Handles','듀얼 핸들').replaceAll('Single Boom','싱글 붐').replaceAll('(long bag incl)','(긴 가방 포함)').replaceAll('Leading Edge Handle','리딩엣지 핸들').replaceAll('Orange/Peacock','오렌지 / 피콕').replaceAll('Track','트랙').replaceAll('Tuttle','터틀');}
+ function korean(s){if(takoonWing){if(s==='Orange')return '오렌지';if(s==='White')return '화이트';if(/^\d/.test(s))return s+'㎡';}return s.replace(/ \(2[56]\/2[67]\)/g,'').replaceAll('White/Grey','화이트 / 그레이').replaceAll('Green/Grey','그린 / 그레이').replaceAll('Dual Handles','듀얼 핸들').replaceAll('Single Boom','싱글 붐').replaceAll('(long bag incl)','(긴 가방 포함)').replaceAll('Leading Edge Handle','리딩엣지 핸들').replaceAll('Orange/Peacock','오렌지 / 피콕').replaceAll('Track','트랙').replaceAll('Tuttle','터틀');}
  const host=document.createElement('div');host.className='product-option-picker';host.setAttribute('aria-label','제품 옵션 선택');
  if(splitEdition){
   const editions=document.createElement('div');editions.className='model-editions';
@@ -25,12 +25,13 @@
  const result=document.createElement('p');result.className='option-selection-summary';result.setAttribute('role','status');host.append(result);
  const before=rows.find(r=>r.value===original.value);if(before){before.parts.forEach((v,i)=>chosen[i]=v);if(splitEdition)edition=before.value.includes('25/26')?'25/26':'26/27';}
  function candidates(i){return rows.filter(r=>(!splitEdition||r.value.includes(edition))&&r.parts.slice(0,i).every((v,j)=>v===chosen[j]));}
+ function standardOption(eligible,i){return eligible.some(row=>row.parts[i]==='본체만 (핸들 없음)')?'본체만 (핸들 없음)':'직물 핸들 (기본)';}
  function render(focus){
   host.querySelectorAll('[data-edition]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.edition===edition)));
   for(let i=0;i<count;i++){
    const eligible=candidates(i),values=[...new Set(eligible.map(r=>r.parts[i]))];
    if(!values.includes(chosen[i])){
-    const standard=id==='takoon-v4-pro'?'본체만 (핸들 없음)':'직물 핸들 (기본)';
+    const standard=standardOption(eligible,i);
     chosen[i]=takoonWing&&i===count-1&&values.includes(standard)?standard:'';
    }
 
@@ -39,7 +40,14 @@
    const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=values.length?(labels[i]+' 선택'):'앞 단계 옵션을 먼저 선택해 주세요';select.append(placeholder);
    select.disabled=!values.length;
    for(const value of values){const option=document.createElement('option');option.value=value;
-    option.textContent=korean(value);select.append(option);
+    option.textContent=korean(value);
+    if(takoonWing&&i===count-1){
+     const base=eligible.find(row=>row.parts[i]===standardOption(eligible,i));
+     const item=eligible.find(row=>row.parts[i]===value);
+     const extra=base&&item?item.price-base.price:0;
+     if(extra>0)option.textContent+=' (+'+extra.toLocaleString('ko-KR')+'원)';
+    }
+    select.append(option);
    }
    select.value=chosen[i];select.onchange=()=>{chosen[i]=select.value;for(let j=i+1;j<count;j++)chosen[j]='';render({axis:i})};groups[i].append(select);
   }
