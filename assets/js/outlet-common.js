@@ -4,7 +4,7 @@ const labels={used:'중고제품',carryover:'이월제품',display:'전시상품
 const stockSpecialIds=new Set(['9e2611fb-6faa-44de-b5ea-c9a5aa0e2745','d1095472-691e-4154-adfa-632bd1db7dc7','35f2c4fb-7dbb-40fb-8b5a-0bf9faac6f1e']);
 const categoryLabel=item=>item.category==='carryover'&&stockSpecialIds.has(item.id)&&/\bV3\b/i.test(item.title||'')?'재고특별가':(labels[item.category]||'상품');
 const filterLabel=kind=>({beginner:'입문·초급용',intermediate:'중급용',advanced:'상급자용',race:'레이스용'})[kind]||'전체';
-function uses(item){const m=(item.title||'').match(/\bM1(?:-[LRX])?\b|SONIC/i)?.[0].toUpperCase();return ({'M1-L':['beginner','intermediate'],'M1-X':['intermediate'],'M1':['intermediate','advanced'],'M1-R':['advanced','race'],'SONIC':['advanced','race']})[m]||[]}
+/* A '중급자용·상급자용' tag in the title, condition or description matches both level filters. */ function uses(item){const m=(item.title||'').match(/\bM1(?:-[LRX])?\b|SONIC/i)?.[0].toUpperCase();const base= ({'M1-L':['beginner','intermediate'],'M1-X':['intermediate'],'M1':['intermediate','advanced'],'M1-R':['advanced','race'],'SONIC':['advanced','race']})[m]||[];const text=[item.title,item.condition,item.description].filter(Boolean).join(' ');return /중급자용\s*[·・/]\s*상급자용/.test(text)?[...new Set([...base,'intermediate','advanced'])]:base;}
 function numericDiscount(item){const p=Number(item.price_krw),r=Number(item.original_price_krw);return Number.isFinite(p)&&Number.isFinite(r)&&p>0&&r>p?(r-p)/r:null}
 document.querySelectorAll('[data-kind="carryover"]').forEach(button=>{button.textContent=filterLabel('carryover')});
 
@@ -68,8 +68,8 @@ function photoFrameState(photo,dimensions,override){
  const x=clamp(valid?raw.x:0,-limitX,limitX),y=clamp(valid?raw.y:0,-limitY,limitY);
  return {version:1,zoom,x,y,maxZoom,limitX,limitY,width:g.width*zoom,left:50+(g.left-50)*zoom+x,top:50+(g.top-50)*zoom+y};
 }
-function framePhoto(link,img,photo){
- const apply=()=>{const state=photoFrameState(photo,{width:img.naturalWidth,height:img.naturalHeight});if(!state)return;
+/* Portrait cover photo (Takoon Wing V4 Pro 6.5): fill the card width and crop top/bottom with the wing centered, instead of contain letterboxing. */ const coverCardPhotos=new Set(['7a5a596d-c939-459a-baf1-c04131cfb42b/b4434133-5ba9-457d-a546-7f3020c4d7cb.jpg']); function framePhoto(link,img,photo){
+ const apply=()=>{if(coverCardPhotos.has(frameKey(photo))){link.dataset.wingFrame='true';link.style.setProperty('--wing-image-width','100%');link.style.setProperty('--wing-image-left','50%');link.style.setProperty('--wing-image-top','50%');return;}const state=photoFrameState(photo,{width:img.naturalWidth,height:img.naturalHeight});if(!state)return;
  if(!wingSubjects[frameKey(photo)]&&!photo.card_frame)return;
  link.dataset.wingFrame='true';link.style.setProperty('--wing-image-width',state.width+'%');link.style.setProperty('--wing-image-left',state.left+'%');link.style.setProperty('--wing-image-top',state.top+'%');};
  apply();img.addEventListener('load',apply);
